@@ -38,6 +38,14 @@ A native-style music player for Windows, featuring local music libraries, playli
 
 **[Windows Source Code & Documentation](https://github.com/apopescu666/Fader/tree/main/Windows)**
 
+### iOS (iPhone) — Version 2.0.78
+
+Fader for iPhone is an open-source music player featuring local music libraries, playlists, online radio, WebDAV/NAS access, search, and playback controls.
+
+**[iOS Source Code & Documentation](https://github.com/apopescu666/Fader/tree/main/iOS)**
+
+**Availability:** Source code published. An installable iPhone release is not yet available. The app requires building and signing with Xcode.
+
 ### macOS
 
 **Music Library & Playlists**
