@@ -1,0 +1,71 @@
+appId: com.fader.player
+productName: Fader
+copyright: Copyright © 2026 Andrei Serban
+asar: true
+directories:
+  output: dist
+  buildResources: build
+files:
+  - package.json
+  - src/main/**/*
+  - src/renderer/**/*
+  - src/shared/**/*
+  - src/preload.js
+  - "!**/*.map"
+  - "!**/.DS_Store"
+extraResources:
+  - from: build
+    to: build
+    filter:
+      - "*.png"
+      - "*.ico"
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+  icon: build/icon.ico
+  requestedExecutionLevel: asInvoker
+  legalTrademarks: Fader
+  artifactName: Fader-${version}-Windows-${arch}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Fader
+  uninstallDisplayName: Fader
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
+  artifactName: Fader-Setup-${version}-Windows.${ext}
+portable:
+  artifactName: Fader-Portable-${version}-Windows.${ext}
+fileAssociations:
+  - ext:
+      - mp3
+      - m4a
+      - aac
+      - wav
+      - aif
+      - aiff
+      - flac
+      - ogg
+      - oga
+      - opus
+      - mp4
+    name: Fader audio
+    description: Open audio in Fader
+    role: Viewer
+  - ext:
+      - m3u
+      - m3u8
+      - pls
+      - xspf
+    name: Playlist
+    description: Open playlist in Fader
+    role: Viewer

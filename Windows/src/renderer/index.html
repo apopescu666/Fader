@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fader</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="booting">
+  <div id="app" class="app" aria-live="off"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root"></div>
+  <div id="boot" class="boot-screen">
+    <div class="boot-mark">
+      <img src="assets/RadioFallback.png" alt="" draggable="false">
+    </div>
+    <div class="boot-title">Fader</div>
+    <div class="boot-subtitle">Loading your music and radio…</div>
+    <div class="boot-spinner" aria-hidden="true"></div>
+  </div>
+  <script src="bundle.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.build/
+.build-home/
+.win-test-data/
+.win-test-ui/
+.npm-cache/
+src/renderer/bundle.js
+*.log
+*.zip
+*.exe
+*.blockmap
+.DS_Store
