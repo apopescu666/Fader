@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import com.fader.mobil.data.SettingsStore
+import com.fader.mobil.data.PlaybackSessionStore
 import com.fader.mobil.data.SessionTrack
 import com.fader.mobil.engine.EngineSnapshot
 import com.fader.mobil.engine.MixerEngine
@@ -55,6 +56,10 @@ object EngineBackend {
     }
 
     private val queue = ArrayList<PlayTrack>()
+
+    /** Bumped on every queue replacement; lets the car adapter refresh. */
+    var queueToken: Long = 0L
+        private set
     /** Visible queue index; the engine catches up after it opens the stream. */
     private var index = 0
     private val userQueue = ArrayList<PlayTrack>()
@@ -73,7 +78,19 @@ object EngineBackend {
     private var lastFailure: String? = null
     private val journal = ArrayDeque<String>()
 
+    /**
+     * Playback ownership for the radio integration. Additive only: default is
+     * MUSIC, so music-only usage is unchanged. The generation is bumped on
+     * every transfer and is captured by pending activations.
+     */
+    @Volatile
+    private var playbackOwner: PlaybackOwner = PlaybackOwner.MUSIC
+
+    @Volatile
+    private var ownershipGeneration = 0L
+
     private var ticking = false
+    private var lastCarSessionSaveAt = 0L
 
     // ---- lifecycle -----------------------------------------------------
 
@@ -109,12 +126,32 @@ object EngineBackend {
         return created
     }
 
+    /** Transfers playback ownership; returns the new generation. */
+    fun transferPlaybackOwnership(owner: PlaybackOwner): Long {
+        playbackOwner = owner
+        ownershipGeneration++
+        note("ownership -> $owner")
+        return ownershipGeneration
+    }
+
+    val owner: PlaybackOwner get() = playbackOwner
+
+    /** Only microsecond-cheap checks: called from the audio path. */
+    private fun musicOwnsPlayback(): Boolean = playbackOwner == PlaybackOwner.MUSIC
+
     private fun startTicker() {
         if (ticking) return
         ticking = true
         main.postDelayed(object : Runnable {
             override fun run() {
                 if (listeners.isNotEmpty()) notifyChanged()
+                if (playingExternal && musicOwnsPlayback()) {
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (now - lastCarSessionSaveAt >= 5_000L) {
+                        lastCarSessionSaveAt = now
+                        saveCarSession()
+                    }
+                }
                 main.postDelayed(this, TICK_MS)
             }
         }, TICK_MS)
@@ -244,8 +281,14 @@ object EngineBackend {
 
     private fun startQueue(tracks: List<PlayTrack>, index: Int, positionMs: Long, play: Boolean) {
         if (tracks.isEmpty()) return
+        if (!musicOwnsPlayback()) {
+            // Radio owns audio: a late music request must not replace the queue.
+            note("queue ignored: radio owns playback")
+            return
+        }
         queue.clear()
         queue.addAll(tracks)
+        queueToken++
         val start = index.coerceIn(0, tracks.lastIndex)
         this.index = start
         lastFailure = null
@@ -254,12 +297,14 @@ object EngineBackend {
         val sources = tracks.map { it.toSource() }
         // Car list changes fade out/in instead of a hard cut.
         val carFade = playingExternal && engine.snapshot().playing
+        val ownership = ownershipGeneration
         worker.execute {
             runCatching {
                 engine.setCrossfadeMs(crossfadeSeconds * 1000)
                 engine.setRepeatMode(repeatMode)
                 engine.setShuffle(shuffleEnabled)
-                if (carFade) {
+                val stillMusic = ownership == ownershipGeneration && musicOwnsPlayback()
+                if (carFade && stillMusic) {
                     engine.switchQueueFading(
                         sources,
                         start,
@@ -270,7 +315,14 @@ object EngineBackend {
                     return@runCatching
                 }
                 engine.setQueue(sources, start, positionMs.coerceAtLeast(0))
-                if (play) engine.play() else engine.pause()
+                if (!stillMusic) {
+                    engine.pause()
+                    note("pending queue loaded paused: radio owns playback")
+                } else if (play) {
+                    engine.play()
+                } else {
+                    engine.pause()
+                }
                 if (positionMs > 0 && !play) engine.seekTo(positionMs)
             }.onFailure { error ->
                 lastFailure = error.message ?: "Playback failed"
@@ -296,6 +348,51 @@ object EngineBackend {
         playingExternal = true
         externalContainer = container
         startQueue(tracks, index, positionMs, play = true)
+        lastCarSessionSaveAt = android.os.SystemClock.elapsedRealtime()
+        saveCarSession(positionMs.toInt())
+    }
+
+    /**
+     * Persists a queue started from Android Auto once, then every few seconds.
+     * On a cold phone start this makes the car's last folder/queue the session
+     * that is restored, symmetrically with the phone -> AA direction.
+     */
+    private fun saveCarSession(positionMs: Int = cached.positionMs.toInt()) {
+        val context = appContext ?: return
+        if (queue.isEmpty()) return
+        val first = queue.firstOrNull() ?: return
+        val folder = carFolder(externalContainer)
+        val tracks = queue.map {
+            SessionTrack(
+                url = it.url,
+                title = it.title,
+                artist = it.artist,
+                remote = it.remote,
+            )
+        }
+        runCatching {
+            PlaybackSessionStore.saveQueue(
+                context,
+                folder.first,
+                folder.second,
+                first.remote || tracks.any { it.remote },
+                tracks,
+            )
+            PlaybackSessionStore.savePosition(
+                context,
+                currentIndex().coerceIn(0, tracks.lastIndex),
+                positionMs.coerceAtLeast(0),
+            )
+        }
+    }
+
+    private fun carFolder(container: String?): Pair<String, String> {
+        val parts = container?.split("|", limit = 4).orEmpty()
+        if (parts.size >= 4 && parts[0] == "folder") {
+            val name = parts[3].ifBlank { parts[2].trimEnd('/').substringAfterLast('/') }
+            return parts[2] to name
+        }
+        return "" to ""
     }
 
     // ---- transport -----------------------------------------------------
@@ -308,6 +405,10 @@ object EngineBackend {
     }
 
     fun play() {
+        if (!musicOwnsPlayback()) {
+            note("play ignored: radio owns playback")
+            return
+        }
         val engine = engineRef ?: return
         note("play")
         engine.play()
@@ -339,17 +440,37 @@ object EngineBackend {
     }
 
     fun jumpTo(target: Int, positionMs: Long = 0) {
+        if (!musicOwnsPlayback()) {
+            note("jump ignored: radio owns playback")
+            return
+        }
         val safe = target.coerceIn(0, (queue.lastIndex).coerceAtLeast(0))
+        val sameTrack = safe == index
         note("jump to $safe @${positionMs / 1000}s")
         index = safe
         val engine = engineRef
-        if (engine == null || cached.queueSize != queue.size) {
-            // The engine is still on another list (e.g. car items arrived
-            // before the queue reached it): restart it at the target.
+        if (engine == null) {
+            // No engine yet: build it at the target.
             startQueue(ArrayList(queue), safe, positionMs, play = true)
             return
         }
-        engine.jumpTo(safe, positionMs)
+        // The cached snapshot lags the engine by up to one poll interval; using
+        // it here restarted a freshly started queue (hard cut, new token). The
+        // worker's FIFO order already applies a pending setQueue before a jump,
+        // so a jump always targets the list the engine is actually on.
+        val token = queueToken
+        if (sameTrack) {
+            // Position-only seek: instant, no decoder open, so the car seek bar
+            // must not wait for (or snap back from) a background thread.
+            runCatching { engine.jumpTo(safe, positionMs) }
+        } else {
+            // Track change: opening an uncached NAS track can touch the
+            // network, so it runs off the main thread. A jump queued before a
+            // newer queue replacement must not apply to the new list.
+            worker.execute {
+                if (token == queueToken) runCatching { engine.jumpTo(safe, positionMs) }
+            }
+        }
         notifyChanged()
     }
 
@@ -423,6 +544,7 @@ object EngineBackend {
         userQueue.add(track)
         if (inUserQueue) {
             queue.add(track)
+            queueToken++
             engineRef?.addSource(track.toSource())
             notifyChanged()
         }
@@ -504,12 +626,14 @@ object EngineBackend {
 
     /** Brings the last song back, paused, at its saved position. */
     fun restoreLastTrack(track: PlayTrack, positionMs: Int): Boolean {
+        if (!musicOwnsPlayback()) return false
         inUserQueue = false
         returnQueue = null
         playingExternal = false
         externalContainer = null
         queue.clear()
         queue.add(track)
+        queueToken++
         index = 0
         val engine = engine() ?: return false
         worker.execute {

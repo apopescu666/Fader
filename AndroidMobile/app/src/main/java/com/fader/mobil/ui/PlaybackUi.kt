@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.fader.mobil.core.FaderPlayer
+import com.fader.mobil.core.PlaybackSource
 import kotlinx.coroutines.delay
 
 /** Observable snapshot of the engine, for Compose. */
@@ -32,6 +33,18 @@ class PlaybackState {
         internal set
     var error by mutableStateOf<String?>(null)
         internal set
+    var isRadio by mutableStateOf(false)
+        internal set
+    var isLive by mutableStateOf(false)
+        internal set
+    var radioState by mutableStateOf<String?>(null)
+        internal set
+    var radioError by mutableStateOf<String?>(null)
+        internal set
+    var canRadioNext by mutableStateOf(false)
+        internal set
+    var canRadioPrevious by mutableStateOf(false)
+        internal set
 
     internal fun refresh() {
         url = FaderPlayer.currentUrl
@@ -45,6 +58,13 @@ class PlaybackState {
         val art = FaderPlayer.currentArt()
         artKey = art?.key
         artUri = art?.uri
+        val snapshot = FaderPlayer.activeSnapshot
+        isRadio = snapshot?.source == PlaybackSource.RADIO
+        isLive = isRadio && snapshot?.isLive == true
+        radioState = if (isRadio) snapshot?.state?.name else null
+        radioError = if (isRadio) snapshot?.error else null
+        canRadioNext = FaderPlayer.canRadioNext
+        canRadioPrevious = FaderPlayer.canRadioPrevious
     }
 }
 

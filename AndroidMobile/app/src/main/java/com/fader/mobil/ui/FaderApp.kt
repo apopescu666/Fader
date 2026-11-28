@@ -32,6 +32,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +65,7 @@ import com.fader.mobil.data.Playlist
 import com.fader.mobil.data.PlaylistStore
 import com.fader.mobil.data.PlaybackSession
 import com.fader.mobil.data.PlaybackSessionStore
+import com.fader.mobil.radio.RadioSessionStore
 import com.fader.mobil.data.QueueStore
 import com.fader.mobil.data.SessionTrack
 import com.fader.mobil.data.SavedPlayback
@@ -82,6 +84,10 @@ import com.fader.mobil.ui.screens.PlaylistsScreen
 import com.fader.mobil.ui.screens.QueueScreen
 import com.fader.mobil.ui.screens.SearchScreen
 import com.fader.mobil.ui.screens.SettingsScreen
+import com.fader.mobil.ui.radio.RadioMiniPlayer
+import com.fader.mobil.ui.radio.RadioPlayerScreen
+import com.fader.mobil.ui.radio.RadioRoute
+import com.fader.mobil.ui.radio.RadioRouter
 import com.fader.mobil.ui.theme.Accent
 import com.fader.mobil.ui.theme.Surface1
 import com.fader.mobil.ui.theme.TextPrimary
@@ -165,6 +171,9 @@ fun FaderApp() {
         )
     }
     var expanded by rememberSaveable { mutableStateOf(false) }
+    var radioRoute by remember { mutableStateOf<RadioRoute?>(null) }
+    var lastRadioRoute by remember { mutableStateOf<RadioRoute?>(null) }
+    var radioVersion by remember { mutableStateOf(0) }
 
     var showAddSource by remember { mutableStateOf(false) }
     var connecting by remember { mutableStateOf(false) }
@@ -199,6 +208,24 @@ fun FaderApp() {
             com.fader.mobil.data.SettingsStore.shuffle(context),
         )
     }
+    // Keep the phone button in sync with toggles made from Android Auto.
+    DisposableEffect(Unit) {
+        val syncShuffle = com.fader.mobil.core.FaderPlayer.Listener {
+            shuffleState = com.fader.mobil.core.FaderPlayer.shuffle
+        }
+        com.fader.mobil.core.FaderPlayer.addListener(syncShuffle)
+        shuffleState = com.fader.mobil.core.FaderPlayer.shuffle
+        onDispose { com.fader.mobil.core.FaderPlayer.removeListener(syncShuffle) }
+    }
+    DisposableEffect(Unit) {
+        val listener = com.fader.mobil.radio.RadioChangeNotifier.Listener { radioVersion++ }
+        com.fader.mobil.radio.RadioChangeNotifier.addListener(listener)
+        onDispose { com.fader.mobil.radio.RadioChangeNotifier.removeListener(listener) }
+    }
+    val radioFavorites = remember(radioVersion) {
+        com.fader.mobil.radio.RadioFavoritesStore.all(context)
+    }
+
     var showClearFavorites by remember { mutableStateOf(false) }
     var showTrackInfo by remember { mutableStateOf(false) }
     var restored by remember { mutableStateOf(false) }
@@ -494,6 +521,78 @@ fun FaderApp() {
     var pendingAutoStart by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(songCount, remoteConnected, playback.url) {
         if (restoreTried || playback.url != null) return@LaunchedEffect
+
+        // Radio was the last source: put that station (and its list) back on.
+        // A stale Radio session must never override an explicit Music exit.
+        val lastSource = com.fader.mobil.core.LastSourceStore.load(context)
+        if (!com.fader.mobil.core.PlaybackRestorePolicy.shouldRestoreOnUiStart(lastSource)) {
+            // Explicit Stop is intent: do not restore Radio or Music.
+            restoreTried = true
+            return@LaunchedEffect
+        }
+        var radioSession = if (lastSource == com.fader.mobil.core.LastSourceStore.MUSIC) {
+            null
+        } else {
+            runCatching { RadioSessionStore.load(context) }.getOrNull()
+        }
+        if (radioSession == null && lastSource == com.fader.mobil.core.LastSourceStore.RADIO) {
+            // Session file lost but the last source is known: use the most
+            // recently played station instead of falling back to Music.
+            val recent = runCatching {
+                com.fader.mobil.radio.RadioHistoryStore.all(context).firstOrNull()
+            }.getOrNull()
+            if (recent != null) {
+                radioSession = com.fader.mobil.radio.RadioSession(
+                    title = "Recently played",
+                    origin = com.fader.mobil.radio.RadioListOrigin.RECENT,
+                    stations = listOf(recent),
+                    index = 0,
+                )
+            }
+        }
+        android.util.Log.i(
+            "FaderRadio",
+            "restore: lastSource=$lastSource radioSession=${radioSession != null}",
+        )
+        if (radioSession != null) {
+            restoreTried = true
+            fun tryRadio(): Boolean = runCatching {
+                com.fader.mobil.core.FaderPlayer.playRadio(
+                    radioSession.stations,
+                    radioSession.index,
+                    radioSession.title,
+                    radioSession.origin,
+                )
+            }.getOrDefault(false)
+
+            var started = tryRadio()
+            if (!started) {
+                // A cold start may still have the music engine in a transient
+                // playing state, which makes the coordinator refuse to start
+                // Radio. Stop it without clearing the saved station and retry.
+                com.fader.mobil.core.FaderPlayer.stop(clearRadioSession = false)
+                kotlinx.coroutines.delay(350)
+                started = tryRadio()
+            }
+            if (!started) {
+                kotlinx.coroutines.delay(900)
+                started = tryRadio()
+            }
+            if (started) {
+                com.fader.mobil.core.FaderPlayer.ensureBackgroundService()
+                return@LaunchedEffect
+            }
+            // Never replace a saved Radio session with an older Music session
+            // just because the station could not start during this launch.
+            android.util.Log.w("FaderRadio", "radio restore failed for ${radioSession.title}")
+            return@LaunchedEffect
+        }
+
+        if (lastSource == com.fader.mobil.core.LastSourceStore.RADIO) {
+            // Radio was last; do not open the old music folder on failure.
+            return@LaunchedEffect
+        }
+
         val session = PlaybackSessionStore.load(context)
         if (session != null) {
             val needsRemote = session.tracks.any { it.remote }
@@ -588,6 +687,8 @@ fun FaderApp() {
     var savedQueueSignature by remember { mutableStateOf<String?>(null) }
 
     fun saveSession() {
+        // Radio must never overwrite the saved music session.
+        if (!com.fader.mobil.playback.MusicSessionGuard.shouldPersistMusic(playback.isRadio, playback.url)) return
         val url = playback.url ?: return
         val folder = playingPath.lastOrNull()
         val position = playback.positionMs
@@ -743,7 +844,13 @@ fun FaderApp() {
 
     fun closePlayer() {
         expanded = false
-        if (playingPath.isNotEmpty()) stack = playingPath
+        if (playback.isRadio) {
+            // Back from the radio player returns to the menu the station was
+            // selected from (or the menu still open behind it).
+            radioRoute = com.fader.mobil.ui.radio.radioBackTarget(radioRoute, lastRadioRoute)
+        } else if (playingPath.isNotEmpty()) {
+            stack = playingPath
+        }
     }
 
     /** Opens the list the song was started from and scrolls to that song. */
@@ -759,17 +866,30 @@ fun FaderApp() {
                 tab = Tab.Library
                 showSearch = true
             }
-            com.fader.mobil.core.FaderPlayer.playingExternal -> {
-                // The car queue may not carry the container extra: derive it
-                // from the playing URL instead of jumping to the phone's last
-                // folder.
-                val target = container
-                    ?: playback.url?.let {
-                        com.fader.mobil.core.SessionItems.folderContainerFor(it)
-                    }
+            com.fader.mobil.core.FaderPlayer.playingExternal ||
+                com.fader.mobil.core.FaderPlayer.carMode -> {
+                // The car queue may not carry the container extra (and after a
+                // folder change in Android Auto the container can point at the
+                // previous folder), so a folder target is always derived from
+                // the playing URL. Favorites/queue/playlist keep their own.
+                val derived = playback.url?.let {
+                    com.fader.mobil.core.SessionItems.folderContainerFor(it)
+                }
+                val target = when {
+                    container == null -> derived
+                    container.startsWith("folder|") -> derived ?: container
+                    else -> container
+                }
                 if (target != null) {
                     tab = Tab.Library
                     openContainer(target)
+                    // Also point the list focus at the opened folder: a stale
+                    // folder here made the highlight/scroll be skipped.
+                    focusFolderUrl = if (target.startsWith("folder|")) {
+                        target.split("|", limit = 4).getOrNull(2)
+                    } else {
+                        null
+                    }
                     focusTrackUrl = playback.url
                 } else if (playingPath.isNotEmpty()) {
                     tab = Tab.Library
@@ -853,10 +973,14 @@ fun FaderApp() {
     }
 
     BackHandler(
-        enabled = expanded || showAddSource || showSearch || stack.isNotEmpty() || tab != Tab.Library,
+        enabled = radioRoute != null || expanded || showAddSource || showSearch ||
+            stack.isNotEmpty() || tab != Tab.Library,
     ) {
         when {
             expanded -> closePlayer()
+            radioRoute != null -> {
+                radioRoute = if (radioRoute == RadioRoute.Home) null else RadioRoute.Home
+            }
             showAddSource -> {
                 showAddSource = false
                 connectError = null
@@ -880,7 +1004,19 @@ fun FaderApp() {
                 .windowInsetsPadding(WindowInsets.systemBars),
         ) {
             Box(Modifier.weight(1f)) {
+                val currentRadioRoute = radioRoute
                 when {
+                    currentRadioRoute != null -> RadioRouter(
+                        route = currentRadioRoute,
+                        playback = playback,
+                        onExit = { radioRoute = null },
+                        onRoute = { radioRoute = it },
+                        onPlay = { stations, index, title, origin ->
+                            lastRadioRoute = currentRadioRoute
+                            com.fader.mobil.core.FaderPlayer.playRadio(stations, index, title, origin)
+                        },
+                    )
+
                     showAddSource -> AddSourceScreen(
                         connecting = connecting,
                         error = connectError,
@@ -1150,6 +1286,9 @@ fun FaderApp() {
                             sources = sources,
                             favoritesCount = favorites.size,
                             playlistsCount = playlists.size,
+                            onOpenRadio = { radioRoute = RadioRoute.Home },
+                            radioFavoritesCount = radioFavorites.size,
+                            radioActive = playback.isRadio,
                             onOpenFavorites = {
                                 stack = listOf(NavFolder(FAVORITES_URL, "Favorites", remote = false))
                             },
@@ -1260,20 +1399,30 @@ fun FaderApp() {
                 val title = playback.title
                 if (title != null) {
                     Column {
-                        MiniPlayer(
-                            track = currentTrack(title, playback),
-                            isPlaying = playback.isPlaying,
-                            positionMs = playback.positionMs,
-                            durationMs = playback.durationMs,
-                            onToggle = { FaderPlayer.toggle() },
-                            onPrevious = { FaderPlayer.previous() },
-                            onNext = { FaderPlayer.next() },
-                            onOpen = { expanded = true },
-                            onSeek = { fraction ->
-                                FaderPlayer.seekTo((playback.durationMs * fraction).toInt())
-                            },
-                            onOpenSource = { openSource() },
-                        )
+                        if (playback.isRadio) {
+                            RadioMiniPlayer(
+                                playback = playback,
+                                onOpen = { expanded = true },
+                                onToggle = { FaderPlayer.toggle() },
+                                onPrevious = { FaderPlayer.previous() },
+                                onNext = { FaderPlayer.next() },
+                            )
+                        } else {
+                            MiniPlayer(
+                                track = currentTrack(title, playback),
+                                isPlaying = playback.isPlaying,
+                                positionMs = playback.positionMs,
+                                durationMs = playback.durationMs,
+                                onToggle = { FaderPlayer.toggle() },
+                                onPrevious = { FaderPlayer.previous() },
+                                onNext = { FaderPlayer.next() },
+                                onOpen = { expanded = true },
+                                onSeek = { fraction ->
+                                    FaderPlayer.seekTo((playback.durationMs * fraction).toInt())
+                                },
+                                onOpenSource = { openSource() },
+                            )
+                        }
                         Spacer(Modifier.height(8.dp))
                     }
                 }
@@ -1282,6 +1431,7 @@ fun FaderApp() {
             FaderTabBar(tab) { selected ->
                 // Tapping the active Library tab again goes back to the home screen.
                 if (selected == Tab.Library && tab == Tab.Library) stack = emptyList()
+                radioRoute = null
                 tab = selected
                 showAddSource = false
             }
@@ -1531,6 +1681,26 @@ fun FaderApp() {
             val nowTitle = playback.title
             if (nowTitle != null) {
                 Box(Modifier.fillMaxSize()) {
+                    if (playback.isRadio) {
+                        val station = FaderPlayer.currentStation
+                        RadioPlayerScreen(
+                            playback = playback,
+                            isFavorite = station != null &&
+                                com.fader.mobil.radio.RadioFavoritesStore.isFavorite(context, station.id),
+                            onClose = { closePlayer() },
+                            onToggle = { FaderPlayer.toggle() },
+                            onNext = { FaderPlayer.next() },
+                            onPrevious = { FaderPlayer.previous() },
+                            onStop = {
+                                FaderPlayer.stop()
+                                expanded = false
+                            },
+                            onToggleFavorite = {
+                                station?.let { com.fader.mobil.radio.RadioFavoritesStore.toggle(context, it) }
+                            },
+                        )
+                        return@Box
+                    }
                     PlayerScreen(
                         title = nowTitle,
                         artist = playback.artist.ifEmpty { "Unknown artist" },

@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- ExoPlayer uses C.WAKE_MODE_NETWORK for radio playback. Without this
+         permission its constructor throws SecurityException and every station
+         fails before any network request is made. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission
@@ -44,6 +48,12 @@
         <provider
             android:name=".data.CoverProvider"
             android:authorities="com.fader.mobil.covers"
+            android:exported="true" />
+
+        <!-- Cached radio logos only; no network, no NAS content. -->
+        <provider
+            android:name=".radio.aa.RadioArtProvider"
+            android:authorities="com.fader.mobil.radioart"
             android:exported="true" />
 
         <receiver

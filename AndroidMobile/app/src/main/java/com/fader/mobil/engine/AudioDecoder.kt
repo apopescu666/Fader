@@ -121,6 +121,17 @@ class AudioDecoder(private val context: Context, private val source: AudioSource
     }
 
     companion object {
+        /** One shared client: creating one per prefetch leaked pools/threads. */
+        private val downloadClient: okhttp3.OkHttpClient by lazy {
+            okhttp3.OkHttpClient.Builder()
+                .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+                .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
+        }
+
+        private val prefetching =
+            java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
         /**
          * Rate and channels only: no codec, no end-of-file seek. Used to pick
          * the mixer rate at queue start, which keeps NAS startup quick.
@@ -220,9 +231,29 @@ class AudioDecoder(private val context: Context, private val source: AudioSource
         /** Downloads a NAS track into the cache without blocking the caller. */
         fun prefetch(context: Context, source: AudioSource) {
             if (!source.remote) return
+            if (cachePath(context, source) != null) return
+            // A growing .part means playback is already downloading this very
+            // track: a second full download would only waste bandwidth.
+            if (partFile(context, source).isFile) return
+            if (!prefetching.add(source.url)) return
             Thread {
-                runCatching { cacheFile(context, source) }
+                try {
+                    // Prefetch is an optimisation: a 401/network failure must
+                    // never surface as an uncaught exception (crash report).
+                    runCatching { cacheFile(context, source) }
+                } finally {
+                    prefetching.remove(source.url)
+                }
             }.start()
+        }
+
+        /** Where an interrupted download of this track lives. */
+        private fun partFile(context: Context, source: AudioSource): java.io.File {
+            val dir = java.io.File(context.cacheDir, "engine-cache")
+            val hash = java.security.MessageDigest.getInstance("SHA-1")
+                .digest(source.url.toByteArray())
+                .joinToString("") { "%02x".format(it) }
+            return java.io.File(dir, "$hash.part")
         }
 
         /** True when a remote track can start without waiting for the network. */
@@ -269,13 +300,14 @@ class AudioDecoder(private val context: Context, private val source: AudioSource
             .joinToString("") { "%02x".format(it) }
         val target = java.io.File(dir, hash)
         if (target.isFile && target.length() > 0) return target
-        val client = okhttp3.OkHttpClient.Builder()
-            .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
-            .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
-            .build()
+        val client = downloadClient
+        val accessHeaders = com.fader.mobil.core.RemoteLibrary.headersForAccess(
+            source.url,
+            source.headers,
+        )
         val request = okhttp3.Request.Builder()
             .url(source.url)
-            .apply { source.headers.forEach { (k, v) -> header(k, v) } }
+            .apply { accessHeaders.forEach { (k, v) -> header(k, v) } }
             .build()
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {

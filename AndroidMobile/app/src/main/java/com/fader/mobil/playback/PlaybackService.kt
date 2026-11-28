@@ -17,6 +17,8 @@ import android.os.IBinder
 import android.util.Size
 import com.fader.mobil.MainActivity
 import com.fader.mobil.core.FaderPlayer
+import com.fader.mobil.core.LastSourceStore
+import com.fader.mobil.radio.RadioSessionStore
 import com.fader.mobil.data.Favorite
 import com.fader.mobil.data.FavoritesStore
 import com.fader.mobil.core.LocalLibrary
@@ -181,12 +183,16 @@ class PlaybackService : Service() {
         // Closing the app always stops playback and the service, so it cannot
         // linger in the background and come back on its own.
         savePositionNow()
-        FaderPlayer.stop()
+        // Closing the app is not an explicit Stop: keep the Radio session so
+        // the next launch can put the same station back on.
+        FaderPlayer.stop(clearRadioSession = false)
         stopSelf()
     }
 
     /** Flushes the position so a cold start resumes almost exactly. */
     private fun savePositionNow() {
+        // Radio must never overwrite the saved music session.
+        if (!MusicSessionGuard.shouldPersistMusic(FaderPlayer.isRadio, FaderPlayer.currentUrl)) return
         // After stop() the queue is empty; never overwrite a good position.
         if (FaderPlayer.currentUrl == null) return
         runCatching {
@@ -203,6 +209,10 @@ class PlaybackService : Service() {
 
     /** Loads the missing cover in the background, then republishes. */
     private fun requestArtwork() {
+        if (FaderPlayer.isRadio) {
+            requestRadioArtwork()
+            return
+        }
         val art = FaderPlayer.currentArt() ?: return
         if (!artTried.add(art.key)) return
         Thread {
@@ -229,7 +239,12 @@ class PlaybackService : Service() {
     private fun publish() {
         val title = FaderPlayer.title
         val artwork = artwork()
-        if (artwork == null) requestArtwork()
+        if (FaderPlayer.isRadio) {
+            // A logo may arrive after the fallback is shown; always try once.
+            requestRadioArtwork()
+        } else if (artwork == null) {
+            requestArtwork()
+        }
         session.setMetadata(
             MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
@@ -266,8 +281,8 @@ class PlaybackService : Service() {
             .addAction(
                 action(
                     ACTION_FAVORITE,
-                    if (isFavorite(FaderPlayer.currentUrl)) "Remove from favorites" else "Add to favorites",
-                    if (isFavorite(FaderPlayer.currentUrl)) {
+                    if (currentFavorite()) "Remove from favorites" else "Add to favorites",
+                    if (currentFavorite()) {
                         com.fader.mobil.R.drawable.ic_favorite_red
                     } else {
                         com.fader.mobil.R.drawable.ic_favorite
@@ -329,6 +344,22 @@ class PlaybackService : Service() {
     }
 
     private fun resumeLastSession() {
+        // Headset/BT play must restore the same source that was last active.
+        if (LastSourceStore.load(this) == LastSourceStore.RADIO) {
+            val radio = RadioSessionStore.load(this)
+            if (radio != null) {
+                val started = runCatching {
+                    FaderPlayer.playRadio(
+                        radio.stations,
+                        radio.index,
+                        radio.title,
+                        radio.origin,
+                    )
+                }.getOrDefault(false)
+                FaderPlayer.note("media button: radio restored=$started")
+                if (started) return
+            }
+        }
         val session = PlaybackSessionStore.load(this) ?: return
         FaderPlayer.note("media button: session with ${session.tracks.size} tracks")
         val first = session.tracks.getOrNull(session.index)
@@ -414,8 +445,23 @@ class PlaybackService : Service() {
     private fun isFavorite(url: String?): Boolean =
         url != null && FavoritesStore.isFavorite(this, url)
 
+    /** Radio favorites live in their own store; the heart must reflect that. */
+    private fun currentFavorite(): Boolean {
+        if (FaderPlayer.isRadio) {
+            val station = FaderPlayer.currentStation ?: return false
+            return com.fader.mobil.radio.RadioFavoritesStore.isFavorite(this, station.id)
+        }
+        return isFavorite(FaderPlayer.currentUrl)
+    }
+
     /** Adds or removes the track that is playing, straight from the lock screen. */
     private fun toggleFavorite() {
+        if (FaderPlayer.isRadio) {
+            val station = FaderPlayer.currentStation ?: return
+            com.fader.mobil.radio.RadioFavoritesStore.toggle(this, station)
+            publish()
+            return
+        }
         val url = FaderPlayer.currentUrl ?: return
         val remote = url.startsWith("http://") || url.startsWith("https://")
         val folderUrl = if (remote) {
@@ -437,8 +483,34 @@ class PlaybackService : Service() {
         publish()
     }
 
+    /** Radio logo, or the same calm placeholder the ambient player uses. */
+    private fun radioArtwork(): Bitmap? {
+        val station = FaderPlayer.currentStation ?: return null
+        return com.fader.mobil.ui.radio.RadioNotificationArt.cached(station)
+            ?: com.fader.mobil.ui.radio.RadioNotificationArt.fallback(this, station)
+    }
+
+    /** Fetches the station logo once, then republishes the notification. */
+    private fun requestRadioArtwork() {
+        val station = FaderPlayer.currentStation ?: return
+        if (!artTried.add("radio:${station.id}")) return
+        Thread {
+            runCatching {
+                kotlinx.coroutines.runBlocking {
+                    com.fader.mobil.ui.radio.RadioImages.load(
+                        this@PlaybackService,
+                        station,
+                        com.fader.mobil.ui.radio.RadioNotificationArt.TARGET_PX,
+                    )
+                }
+            }
+            artHandler.post { runCatching { publish() } }
+        }.start()
+    }
+
     /** Current track cover, from the in-memory cache, the remote cache or MediaStore. */
     private fun artwork(): Bitmap? = runCatching {
+        if (FaderPlayer.isRadio) return@runCatching radioArtwork()
         val art = FaderPlayer.currentArt() ?: return@runCatching null
         com.fader.mobil.ui.components.ArtworkLoader.cached(art.key)?.let { return@runCatching it }
 
@@ -459,7 +531,7 @@ class PlaybackService : Service() {
     /** Position travels with the state so the system can draw its seek bar. */
     private fun buildPlaybackState(): PlaybackState.Builder {
         val playing = FaderPlayer.isPlaying
-        val favoriteNow = isFavorite(FaderPlayer.currentUrl)
+        val favoriteNow = currentFavorite()
         val favoriteAction = PlaybackState.CustomAction.Builder(
             if (favoriteNow) CUSTOM_UNFAVORITE else CUSTOM_FAVORITE,
             if (favoriteNow) "Remove from favorites" else "Add to favorites",
@@ -469,12 +541,12 @@ class PlaybackService : Service() {
                 com.fader.mobil.R.drawable.ic_favorite_outline
             },
         ).build()
+        val actions = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
+            PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or
+            PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_STOP
         return PlaybackState.Builder()
             .setActions(
-                PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
-                    PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or
-                    PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_SEEK_TO or
-                    PlaybackState.ACTION_STOP,
+                if (FaderPlayer.isRadio) actions else actions or PlaybackState.ACTION_SEEK_TO,
             )
             .setState(
                 if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,

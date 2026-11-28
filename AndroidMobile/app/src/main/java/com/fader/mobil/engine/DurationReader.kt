@@ -85,9 +85,13 @@ object DurationReader {
 
     private fun measure(source: AudioSource): Long {
         val stream: InputStream = if (source.remote) {
+            val accessHeaders = com.fader.mobil.core.RemoteLibrary.headersForAccess(
+                source.url,
+                source.headers,
+            )
             val request = Request.Builder()
                 .url(source.url)
-                .apply { source.headers.forEach { (k, v) -> header(k, v) } }
+                .apply { accessHeaders.forEach { (k, v) -> header(k, v) } }
                 .build()
             val response = http.newCall(request).execute()
             if (!response.isSuccessful) {
