@@ -26,6 +26,9 @@ class RemoteCacheSource(
     private val part: File,
 ) : MediaDataSource() {
 
+    /** Headers actually used for this download (current NAS auth). */
+    val requestHeaders: Map<String, String> get() = headers
+
     private val monitor = Object()
     private val readLock = Any()
 
@@ -257,14 +260,23 @@ class RemoteCacheSource(
             .build()
 
         fun create(context: android.content.Context, source: AudioSource): RemoteCacheSource {
-            warm.remove(source.url)?.let { return it }
+            val effective = com.fader.mobil.core.RemoteLibrary.headersForAccess(
+                source.url,
+                source.headers,
+            )
+            warm.remove(source.url)?.let { existing ->
+                // A probe made before the NAS connected would otherwise keep
+                // its unauthenticated download (and its 401s).
+                if (existing.requestHeaders == effective) return existing
+                existing.close()
+            }
             val dir = File(context.cacheDir, "engine-cache").apply { mkdirs() }
             val hash = java.security.MessageDigest.getInstance("SHA-1")
                 .digest(source.url.toByteArray())
                 .joinToString("") { "%02x".format(it) }
             return RemoteCacheSource(
                 url = source.url,
-                headers = source.headers,
+                headers = effective,
                 knownSize = source.sizeBytes,
                 target = File(dir, hash),
                 part = File(dir, "$hash.part"),

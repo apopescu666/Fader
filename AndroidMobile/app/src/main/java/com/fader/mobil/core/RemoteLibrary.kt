@@ -8,7 +8,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -42,6 +44,11 @@ object RemoteLibrary {
     @Volatile
     private var lastEntries: List<Entry> = emptyList()
 
+    private val connectLock = Mutex()
+
+    @Volatile
+    private var connectedKey: String? = null
+
     /** track url -> cached cover file ("file:/...") */
     private val trackCovers = java.util.concurrent.ConcurrentHashMap<String, String>()
 
@@ -71,6 +78,44 @@ object RemoteLibrary {
     val authHeader: String?
         get() = (client as? WebDavClient)?.authHeader()
 
+    /**
+     * Headers for one remote access. The current NAS credentials are applied
+     * only when the URL belongs to the configured WebDAV endpoint (same
+     * scheme, host, port and share path); every other header is preserved and
+     * unrelated hosts never receive the NAS Authorization header.
+     */
+    fun headersForAccess(url: String, base: Map<String, String>): Map<String, String> {
+        val webDav = client as? WebDavClient ?: return base
+        val auth = runCatching { webDav.authHeader() }.getOrNull() ?: return base
+        val root = runCatching { webDav.rootUrl() }.getOrNull() ?: return base
+        if (!sameEndpoint(root, url)) {
+            // Never forward the current NAS credentials to another endpoint
+            // (e.g. a source captured before the NAS was reconfigured).
+            return if (base["Authorization"] == auth) base - "Authorization" else base
+        }
+        if (base["Authorization"] == auth) return base
+        return base + ("Authorization" to auth)
+    }
+
+    /** Same scheme, host, effective port and path scope (the configured share). */
+    private fun sameEndpoint(root: String, url: String): Boolean = runCatching {
+        val r = java.net.URI(root)
+        val u = java.net.URI(url)
+        if (!u.scheme.equals(r.scheme, ignoreCase = true)) return@runCatching false
+        if (!u.host.equals(r.host, ignoreCase = true)) return@runCatching false
+        if (effectivePort(u) != effectivePort(r)) return@runCatching false
+        val rootPath = r.rawPath.orEmpty().ifEmpty { "/" }
+            .let { if (it.endsWith("/")) it else "$it/" }
+        val target = u.rawPath.orEmpty().ifEmpty { "/" }
+        target == rootPath.trimEnd('/') || target.startsWith(rootPath)
+    }.getOrDefault(false)
+
+    private fun effectivePort(uri: java.net.URI): Int = when {
+        uri.port > 0 -> uri.port
+        uri.scheme.equals("https", ignoreCase = true) -> 443
+        else -> 80
+    }
+
     /** Connects on a worker thread (ExoPlayer loader); true when ready. */
     fun ensureConnectedBlocking(context: android.content.Context): Boolean {
         init(context)
@@ -80,17 +125,24 @@ object RemoteLibrary {
     }
 
     suspend fun connect(url: String, user: String, password: String): Result<Unit> =
-        withContext(Dispatchers.IO) {
-            runCatching {
-                disconnect()
-                val normalized = when {
-                    url.startsWith("http://") || url.startsWith("https://") -> url
-                    else -> "https://$url"
+        connectLock.withLock {
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    val normalized = when {
+                        url.startsWith("http://") || url.startsWith("https://") -> url
+                        else -> "https://$url"
+                    }
+                    val key = "$normalized|$user|${password.hashCode()}"
+                    // Concurrent connect() calls (phone + Android Auto) used to
+                    // open two clients and leak one of them.
+                    if (client != null && connectedKey == key) return@runCatching
+                    disconnect()
+                    val created = WebDavClient(normalized, user, password)
+                    // Probe once so wrong credentials fail here, not on the first folder.
+                    created.quickLibrary(created.rootUrl(), "Share")
+                    client = created
+                    connectedKey = key
                 }
-                val created = WebDavClient(normalized, user, password)
-                // Probe once so wrong credentials fail here, not on the first folder.
-                created.quickLibrary(created.rootUrl(), "Share")
-                client = created
             }
         }
 
@@ -307,6 +359,7 @@ object RemoteLibrary {
     fun disconnect() {
         runCatching { client?.close() }
         client = null
+        connectedKey = null
         lastUrl = null
         lastEntries = emptyList()
         trackCovers.clear()

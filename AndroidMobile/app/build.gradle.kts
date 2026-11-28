@@ -14,8 +14,8 @@ android {
         applicationId = "com.fader.mobil"
         minSdk = 29
         targetSdk = 35
-        versionCode = 209
-        versionName = "2.0.1"
+        versionCode = 214
+        versionName = "2.1.0"
     }
 
     buildFeatures {
@@ -30,6 +30,13 @@ android {
     lint {
         // Ported media3/transport code is transitional until M1/M2 rewrite.
         disable += setOf("UnsafeOptInUsageError")
+    }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = true
+        }
     }
 
     buildTypes {
@@ -60,4 +67,28 @@ dependencies {
 
     // Playback + transports ported from the previous phone app.
     implementation("androidx.media3:media3-session:1.5.1")
+
+    // Online Radio backend: dedicated ExoPlayer instance, isolated from the
+    // custom MediaCodec/PCM engine. HLS is a separate Media3 artifact.
+    implementation("androidx.media3:media3-exoplayer:1.5.1")
+    implementation("androidx.media3:media3-exoplayer-hls:1.5.1")
+
+    // Deterministic JVM tests (Robolectric provides the Android runtime stubs).
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+}
+
+// Robolectric needs a writable home for its dependency cache and lock file;
+// the sandbox only allows writes inside the project.
+tasks.withType<Test>().configureEach {
+    val roboHome = rootProject.layout.projectDirectory.dir(".robolectric-home").asFile
+    doFirst { roboHome.mkdirs() }
+    systemProperty("user.home", roboHome.absolutePath)
+    maxHeapSize = "2g"
+    jvmArgs(
+        "--add-opens", "jdk.unsupported/sun.misc=ALL-UNNAMED",
+        "--sun-misc-unsafe-memory-access=allow",
+    )
 }

@@ -25,7 +25,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fader.mobil.data.Source
+import com.fader.mobil.ui.components.FIcon
 import com.fader.mobil.ui.components.FaderCard
+import com.fader.mobil.ui.components.FaderIcon
 import com.fader.mobil.ui.components.ScreenTitle
 import com.fader.mobil.ui.components.described
 import com.fader.mobil.ui.components.SearchField
@@ -43,6 +45,9 @@ fun LibraryScreen(
     onOpenPlaylists: () -> Unit,
     onNewPlaylist: () -> Unit,
     onOpenSearch: () -> Unit,
+    onOpenRadio: () -> Unit = {},
+    radioFavoritesCount: Int = 0,
+    radioActive: Boolean = false,
     onSource: (Source) -> Unit,
 ) {
     Column(
@@ -77,6 +82,50 @@ fun LibraryScreen(
                     onClick = { onSource(source) },
                     showDivider = index != sources.lastIndex,
                 )
+            }
+        }
+
+        SectionHeader("Radio")
+        FaderCard {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 60.dp)
+                    .clickable(
+                        role = androidx.compose.ui.semantics.Role.Button,
+                        onClickLabel = "Open Online Radio",
+                    ) { onOpenRadio() }
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(11.dp))
+                        .background(com.fader.mobil.ui.theme.Surface2),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    FaderIcon(FIcon.Volume, size = 20.dp, tint = com.fader.mobil.ui.theme.Accent)
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "Online Radio",
+                        color = TextPrimary,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Text(
+                        when {
+                            radioActive -> "Playing now · live radio"
+                            radioFavoritesCount > 0 -> "Live stations · $radioFavoritesCount favorite"
+                            else -> "Live stations, logos and track info"
+                        },
+                        color = TextSecondary,
+                        fontSize = 13.sp,
+                    )
+                }
+                FaderIcon(FIcon.ChevronRight, size = 14.dp, tint = TextSecondary)
             }
         }
 

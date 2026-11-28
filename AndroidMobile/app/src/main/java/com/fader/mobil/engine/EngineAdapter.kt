@@ -22,6 +22,7 @@ class EngineAdapter : SimpleBasePlayer(Looper.getMainLooper()) {
 
     private val handler = Handler(Looper.getMainLooper())
     private var items: List<MediaItem> = emptyList()
+    private var lastQueueToken = -1L
 
     private val ticker = object : Runnable {
         override fun run() {
@@ -35,6 +36,7 @@ class EngineAdapter : SimpleBasePlayer(Looper.getMainLooper()) {
     }
 
     override fun getState(): State {
+        syncItemsFromEngine()
         val snapshot = EngineBackend.snapshot()
         val playlist = items.mapIndexed { index, item ->
             MediaItemData.Builder(index)
@@ -66,6 +68,29 @@ class EngineAdapter : SimpleBasePlayer(Looper.getMainLooper()) {
             .setRepeatMode(repeatForEngine(EngineBackend.repeat))
             .setShuffleModeEnabled(EngineBackend.shuffle)
             .build()
+    }
+
+    /**
+     * The phone can replace the queue while Android Auto stays connected. The
+     * car playlist used to keep the old folder (old cover, old songs), so the
+     * items are rebuilt whenever the engine queue changes.
+     */
+    private fun syncItemsFromEngine() {
+        val token = EngineBackend.queueToken
+        if (token == lastQueueToken) return
+        lastQueueToken = token
+        val tracks = EngineBackend.queueSnapshot()
+        if (tracks.isEmpty()) return
+        items = tracks.mapNotNull { entry ->
+            com.fader.mobil.core.FaderPlayer.mediaItemForSession(
+                entry.url,
+                entry.title,
+                entry.artist,
+                entry.album,
+                null,
+                null,
+            )
+        }
     }
 
     private fun repeatForEngine(mode: Int): Int = when (mode) {
@@ -105,6 +130,8 @@ class EngineAdapter : SimpleBasePlayer(Looper.getMainLooper()) {
             }
         val index = startIndex.coerceIn(0, tracks.lastIndex)
         EngineBackend.playCarTracks(tracks, index, startPositionMs.coerceAtLeast(0), container)
+        // This list is already the engine queue: do not rebuild it next tick.
+        lastQueueToken = EngineBackend.queueToken
     }
 
     override fun handleSetMediaItems(
@@ -181,7 +208,19 @@ class EngineAdapter : SimpleBasePlayer(Looper.getMainLooper()) {
         positionMs: Long,
         seekCommand: Int,
     ): ListenableFuture<*> {
-        EngineBackend.jumpTo(mediaItemIndex, positionMs)
+        when (seekCommand) {
+            Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+            Player.COMMAND_SEEK_TO_NEXT,
+            -> EngineBackend.next()
+
+            Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+            Player.COMMAND_SEEK_TO_PREVIOUS,
+            -> EngineBackend.previous()
+
+            // A tap on a list item or a seek inside the current track.
+            else -> EngineBackend.jumpTo(mediaItemIndex, positionMs)
+        }
+        invalidateState()
         return Futures.immediateFuture(null)
     }
 

@@ -26,16 +26,40 @@ import com.fader.mobil.data.FavoritesStore
 import com.fader.mobil.data.PlaylistStore
 import com.fader.mobil.data.PlaybackSessionStore
 import com.fader.mobil.data.QueueStore
+import com.fader.mobil.radio.RadioChangeNotifier
+import com.fader.mobil.radio.RadioCountryFlag
+import com.fader.mobil.radio.RadioDirectory
+import com.fader.mobil.radio.RadioFavoritesStore
+import com.fader.mobil.radio.RadioHistoryStore
+import com.fader.mobil.radio.RadioStation
+import com.fader.mobil.radio.RadioSessionStore
+import com.fader.mobil.radio.RadioListOrigin
+import com.fader.mobil.radio.aa.AaSearchScope
+import com.fader.mobil.radio.aa.RadioAaArtwork
+import com.fader.mobil.radio.aa.RadioSessionAdapter
+import com.fader.mobil.radio.aa.aaSearchScope
+import com.fader.mobil.radio.aa.RadioAaCatalog
+import com.fader.mobil.radio.aa.RadioAaIds
+import com.fader.mobil.radio.aa.RadioAaMedia
+import com.fader.mobil.radio.aa.RadioArtProvider
+import com.fader.mobil.radio.aa.RadioContainer
 import com.fader.mobil.data.UiState
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 /**
  * Media library service for Android Auto: it exposes the sources, expands a
@@ -47,10 +71,14 @@ class FaderMediaService : MediaLibraryService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var carConnected = false
     private var searchHits: List<SearchHit> = emptyList()
+    private var searchItems: List<MediaItem> = emptyList()
+    @Volatile
+    private var lastBrowseParentId: String = "root"
 
     override fun onCreate() {
         super.onCreate()
         FaderPlayer.init(this)
+        RadioAaMedia.setFallbackArtworkData(fallbackArtworkBytes())
         RemoteLibrary.init(this)
         FaderPlayer.setShuffle(com.fader.mobil.data.SettingsStore.shuffle(this))
         FaderPlayer.applyCrossfade(com.fader.mobil.data.SettingsStore.fade(this))
@@ -61,6 +89,7 @@ class FaderMediaService : MediaLibraryService() {
             .build()
         lastPlayer = player
         FaderPlayer.addListener(engineWatcher)
+        RadioChangeNotifier.addListener(radioWatcher)
         FaderPlayer.note("car service created")
         scope.launch { bootstrap() }
     }
@@ -85,6 +114,12 @@ class FaderMediaService : MediaLibraryService() {
 
     /** Saves the song that is playing to Favorites; it stays there after the car. */
     private fun toggleFavorite() {
+        if (FaderPlayer.isRadio) {
+            val station = FaderPlayer.currentStation ?: return
+            RadioFavoritesStore.toggle(this, station)
+            refreshCustomLayout()
+            return
+        }
         val url = FaderPlayer.currentUrl ?: return
         val remote = url.startsWith("http://") || url.startsWith("https://")
         val folderUrl = if (remote) {
@@ -117,6 +152,10 @@ class FaderMediaService : MediaLibraryService() {
     private var lastLayoutKey: String? = null
 
     private fun isCurrentFavorite(): Boolean {
+        if (FaderPlayer.isRadio) {
+            val station = FaderPlayer.currentStation ?: return false
+            return RadioFavoritesStore.isFavorite(this, station.id)
+        }
         val url = FaderPlayer.currentUrl ?: return false
         return runCatching {
             FavoritesStore.all(this).any { it.url == url }
@@ -126,6 +165,7 @@ class FaderMediaService : MediaLibraryService() {
     private fun refreshCustomLayout() {
         val session = librarySession ?: return
         val key = listOf(
+            FaderPlayer.isRadio,
             FaderPlayer.currentUrl,
             isCurrentFavorite(),
             FaderPlayer.shuffle,
@@ -133,7 +173,14 @@ class FaderMediaService : MediaLibraryService() {
         ).joinToString("|")
         if (key == lastLayoutKey) return
         lastLayoutKey = key
-        runCatching { session.setCustomLayout(listOf(favoriteButton(), shuffleButton(), repeatButton())) }
+        // Radio has no shuffle/repeat; the host may still render its own
+        // overflow items, but Fader does not offer unsupported commands.
+        val layout = if (FaderPlayer.isRadio) {
+            listOf(favoriteButton())
+        } else {
+            listOf(favoriteButton(), shuffleButton(), repeatButton())
+        }
+        runCatching { session.setCustomLayout(layout) }
     }
 
     private fun favoriteButton(): CommandButton {
@@ -150,12 +197,12 @@ class FaderMediaService : MediaLibraryService() {
 
     private fun repeatButton(): CommandButton {
         val mode = FaderPlayer.repeatMode
-        // Standard Media3 icons: Android Auto renders them with a clear
-        // active/inactive shape, unlike a custom drawable it may tint.
+        // Own drawables: Android Auto renders library resource ids as
+        // placeholders, so the state must live in our own resources.
         val icon = when (mode) {
-            2 -> CommandButton.ICON_REPEAT_ONE
-            1 -> CommandButton.ICON_REPEAT_ALL
-            else -> CommandButton.ICON_REPEAT_OFF
+            2 -> com.fader.mobil.R.drawable.ic_repeat_one
+            1 -> com.fader.mobil.R.drawable.ic_repeat_on
+            else -> com.fader.mobil.R.drawable.ic_repeat
         }
         val label = when (mode) {
             2 -> "Repeat: one"
@@ -173,9 +220,9 @@ class FaderMediaService : MediaLibraryService() {
         .setDisplayName(if (FaderPlayer.shuffle) "Shuffle: on" else "Shuffle: off")
         .setIconResId(
             if (FaderPlayer.shuffle) {
-                CommandButton.ICON_SHUFFLE_ON
+                com.fader.mobil.R.drawable.ic_shuffle_on
             } else {
-                CommandButton.ICON_SHUFFLE_OFF
+                com.fader.mobil.R.drawable.ic_shuffle
             },
         )
         .setSessionCommand(SessionCommand(CMD_SHUFFLE, Bundle.EMPTY))
@@ -191,19 +238,33 @@ class FaderMediaService : MediaLibraryService() {
 
     override fun onTaskRemoved(rootIntent: android.content.Intent?) {
         FaderPlayer.note("task removed: stopping")
-        FaderPlayer.stop()
+        FaderPlayer.stop(clearRadioSession = false)
         stopSelf()
     }
 
     override fun onDestroy() {
         FaderPlayer.note("car service destroyed")
         FaderPlayer.removeListener(engineWatcher)
+        RadioChangeNotifier.removeListener(radioWatcher)
+        // Browse/artwork/search coroutines must not outlive the service.
+        scope.cancel()
         librarySession?.release()
         librarySession = null
         super.onDestroy()
     }
 
     private var lastPlayer: androidx.media3.common.Player? = null
+
+    /** Favorites/history/custom edits refresh only the radio nodes, not music. */
+    private val radioWatcher = RadioChangeNotifier.Listener {
+        val session = librarySession ?: return@Listener
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        main.post {
+            listOf(RadioAaIds.FAVORITES, RadioAaIds.RECENT, RadioAaIds.POPULAR).forEach { node ->
+                runCatching { session.notifyChildrenChanged(node, 0, null) }
+            }
+        }
+    }
 
     /** Crossfade swaps the underlying engine; the car session follows it. */
     private val engineWatcher = FaderPlayer.Listener {
@@ -255,12 +316,50 @@ class FaderMediaService : MediaLibraryService() {
         }
     }
 
+    private fun fallbackArtworkBytes(): ByteArray? = runCatching {
+        val source = android.graphics.BitmapFactory.decodeResource(
+            resources,
+            com.fader.mobil.R.drawable.radio_station_fallback,
+        ) ?: return@runCatching null
+        val scaled = android.graphics.Bitmap.createScaledBitmap(source, 96, 96, true)
+        val output = java.io.ByteArrayOutputStream()
+        scaled.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, output)
+        if (scaled !== source) scaled.recycle()
+        source.recycle()
+        output.toByteArray()
+    }.getOrNull()
+
+    private fun radioFallbackBitmap(): android.graphics.Bitmap? = runCatching {
+        android.graphics.BitmapFactory.decodeResource(
+            resources,
+            com.fader.mobil.R.drawable.radio_station_fallback,
+        )
+    }.getOrNull()
+
     private fun artworkFor(uri: android.net.Uri): android.graphics.Bitmap? {
         val value = uri.toString()
+        if (uri.authority == RadioArtProvider.AUTHORITY) {
+            if (uri.lastPathSegment?.startsWith(RadioArtProvider.FALLBACK_KEY) == true) {
+                return radioFallbackBitmap()
+            }
+            val url = RadioArtProvider.urlOf(uri)
+            val bitmap = url?.let {
+                kotlinx.coroutines.runBlocking {
+                    RadioAaArtwork.decode(this@FaderMediaService, it, 512)
+                }
+            }
+            // An unusable favicon (ICO/HTTP/404) must not leave a blank row:
+            // fall back to the bundled crest.
+            return bitmap ?: radioFallbackBitmap()
+        }
         return when {
             value.startsWith("remote:") -> kotlinx.coroutines.runBlocking {
                 RemoteLibrary.coverBitmapFor(value.removePrefix("remote:"))
             }
+            uri.scheme == "android.resource" -> contentResolver.openInputStream(uri)?.use {
+                android.graphics.BitmapFactory.decodeStream(it)
+            }
+
             uri.scheme == "content" -> contentResolver.loadThumbnail(
                 uri,
                 android.util.Size(512, 512),
@@ -323,6 +422,74 @@ class FaderMediaService : MediaLibraryService() {
                     ),
                 )
             }
+            val lastSource = com.fader.mobil.core.LastSourceStore.load(this@FaderMediaService)
+            if (lastSource == com.fader.mobil.core.LastSourceStore.STOPPED) {
+                return Futures.immediateFailedFuture(
+                    IllegalStateException("Playback was explicitly stopped"),
+                )
+            }
+            // A stopped/low-item Radio adapter must never receive Music items.
+            if (player is RadioSessionAdapter) {
+                return Futures.immediateFailedFuture(
+                    IllegalStateException("Radio is stopped"),
+                )
+            }
+            // Radio was the last source: restore that station and its list
+            // before falling back to the music queue.
+            var radioSession = if (lastSource == com.fader.mobil.core.LastSourceStore.MUSIC) {
+                null
+            } else {
+                runCatching { RadioSessionStore.load(this@FaderMediaService) }.getOrNull()
+            }
+            if (radioSession == null && lastSource == com.fader.mobil.core.LastSourceStore.RADIO) {
+                val recent = runCatching {
+                    com.fader.mobil.radio.RadioHistoryStore.all(this@FaderMediaService).firstOrNull()
+                }.getOrNull()
+                if (recent != null) {
+                    radioSession = com.fader.mobil.radio.RadioSession(
+                        "Recently played",
+                        com.fader.mobil.radio.RadioListOrigin.RECENT,
+                        listOf(recent),
+                        0,
+                    )
+                }
+            }
+            if (radioSession != null) {
+                fun tryRadio(): Boolean = runCatching {
+                    FaderPlayer.playRadio(
+                        radioSession.stations,
+                        radioSession.index,
+                        radioSession.title,
+                        radioSession.origin,
+                    )
+                }.getOrDefault(false)
+
+                var started = tryRadio()
+                if (!started) {
+                    FaderPlayer.stop(clearRadioSession = false)
+                    started = tryRadio()
+                }
+                if (started) {
+                    FaderPlayer.sessionPlayer?.let { librarySession?.setPlayer(it) }
+                    return Futures.immediateFuture(
+                        MediaSession.MediaItemsWithStartPosition(
+                            radioSession.stations.map { RadioAaMedia.item(it, null) },
+                            radioSession.index.coerceIn(0, radioSession.stations.lastIndex),
+                            0,
+                        ),
+                    )
+                }
+                // Keep the station; do not fall back to an older music queue.
+                return Futures.immediateFailedFuture(
+                    IllegalStateException("Radio station unavailable"),
+                )
+            }
+            if (lastSource == com.fader.mobil.core.LastSourceStore.RADIO) {
+                return Futures.immediateFailedFuture(
+                    IllegalStateException("Radio session unavailable"),
+                )
+            }
+
             // Prefer the full saved queue so next/previous work after a restart.
             val session = PlaybackSessionStore.load(this@FaderMediaService)
             if (session != null) {
@@ -371,11 +538,15 @@ class FaderMediaService : MediaLibraryService() {
             pageSize: Int,
             params: MediaLibraryService.LibraryParams?,
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
+            lastBrowseParentId = parentId
             val future = SettableFuture.create<LibraryResult<ImmutableList<MediaItem>>>()
             scope.launch {
-                val result = runCatching { children(parentId) }
+                val result = runCatching { children(parentId, page, pageSize) }
                 result.onSuccess { list ->
-                    val paged = if (pageSize > 0) {
+                    // Radio station lists are already fetched page-by-page
+                    // (with the directory's own offset); everything else keeps
+                    // the previous client-side slicing.
+                    val paged = if (pageSize > 0 && !isRadioStationNode(parentId)) {
                         list.drop(page * pageSize).take(pageSize)
                     } else {
                         list
@@ -410,6 +581,56 @@ class FaderMediaService : MediaLibraryService() {
             startPositionMs: Long,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
             val tapped = mediaItems.getOrNull(startIndex) ?: mediaItems.firstOrNull()
+            val radioStationId = RadioAaIds.stationIdOf(tapped?.mediaId)
+            if (radioStationId != null) {
+                val radioContainer = tapped?.let { RadioAaMedia.containerOf(it) }
+                val radioFuture = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
+                scope.launch {
+                    runCatching {
+                        val list = if (radioContainer != null) {
+                            RadioAaCatalog.stationsFor(this@FaderMediaService, radioContainer)
+                        } else {
+                            emptyList()
+                        }
+                        val full = if (list.any { it.id == radioStationId }) {
+                            list
+                        } else {
+                            listOfNotNull(RadioAaCatalog.station(radioStationId))
+                        }
+                        if (full.isEmpty()) error("Radio station not found")
+                        val index = full.indexOfFirst { it.id == radioStationId }.coerceAtLeast(0)
+                        // Coordinator, ExoPlayer and MediaSession must be
+                        // touched on the application thread.
+                        withContext(Dispatchers.Main.immediate) {
+                            val started = FaderPlayer.playRadio(
+                                full,
+                                index,
+                                radioContainer?.title() ?: "Radio",
+                                radioContainer?.origin() ?: RadioListOrigin.SEARCH,
+                            )
+                            if (!started) error("Radio station could not start")
+                            // Transfer the session before the items are returned
+                            // so Media3 never applies them to the music adapter.
+                            val radioPlayer = FaderPlayer.sessionPlayer
+                                ?: error("Radio player unavailable")
+                            librarySession?.setPlayer(radioPlayer)
+                        }
+                        val items = full.map { station -> RadioAaMedia.item(station, radioContainer) }
+                        radioFuture.set(
+                            MediaSession.MediaItemsWithStartPosition(items, index, 0),
+                        )
+                    }.onFailure { radioFuture.setException(it) }
+                }
+                return radioFuture
+            }
+            if (FaderPlayer.isRadio) {
+                // A car music tap must stop Radio and hand the MediaSession to
+                // the music adapter before Media3 applies the new items.
+                FaderPlayer.prepareMusicFromCar()
+                FaderPlayer.sessionPlayer?.let { enginePlayer ->
+                    librarySession?.setPlayer(enginePlayer)
+                }
+            }
             val container = tapped?.mediaMetadata?.extras?.getString(EXTRA_CONTAINER)
                 ?: tapped?.mediaId?.removePrefix("track:")?.let { folderContainerFor(it) }
             if (mediaItems.size == 1 && container != null) {
@@ -473,6 +694,9 @@ class FaderMediaService : MediaLibraryService() {
             controller: MediaSession.ControllerInfo,
             mediaItems: MutableList<MediaItem>,
         ): ListenableFuture<MutableList<MediaItem>> {
+            if (mediaItems.isNotEmpty() && mediaItems.all { RadioAaIds.isStation(it.mediaId) }) {
+                return Futures.immediateFuture(mediaItems)
+            }
             val future = SettableFuture.create<MutableList<MediaItem>>()
             scope.launch {
                 runCatching {
@@ -524,10 +748,12 @@ class FaderMediaService : MediaLibraryService() {
             query: String,
             params: MediaLibraryService.LibraryParams?,
         ): ListenableFuture<LibraryResult<Void>> {
+            val parent = lastBrowseParentId
+            val searchScope = aaSearchScope(parent)
             scope.launch {
-                val hits = runCatching { Search.query(query) }.getOrDefault(emptyList())
-                searchHits = hits
-                session.notifySearchResultChanged(browser, query, hits.size, params)
+                val items = runCatching { carSearch(query, parent, searchScope) }.getOrDefault(emptyList())
+                searchItems = items
+                session.notifySearchResultChanged(browser, query, items.size, params)
             }
             return Futures.immediateFuture(LibraryResult.ofVoid(params))
         }
@@ -540,8 +766,11 @@ class FaderMediaService : MediaLibraryService() {
             pageSize: Int,
             params: MediaLibraryService.LibraryParams?,
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
-            val list = searchHits.map { hitItem(it) }
-            val paged = if (pageSize > 0) list.drop(page * pageSize).take(pageSize) else list
+            val paged = if (pageSize > 0) {
+                searchItems.drop(page * pageSize).take(pageSize)
+            } else {
+                searchItems
+            }
             return Futures.immediateFuture(
                 LibraryResult.ofItemList(ImmutableList.copyOf(paged), params),
             )
@@ -574,15 +803,30 @@ class FaderMediaService : MediaLibraryService() {
             )
             .build()
 
-    private suspend fun children(parentId: String): List<MediaItem> = when {
+    private fun isRadioStationNode(mediaId: String): Boolean =
+        mediaId == RadioAaIds.FAVORITES ||
+            mediaId == RadioAaIds.RECENT ||
+            mediaId == RadioAaIds.POPULAR ||
+            mediaId.startsWith("radio:country:") ||
+            mediaId.startsWith("radio:genre:")
+
+    private suspend fun children(
+        parentId: String,
+        page: Int = 0,
+        pageSize: Int = 0,
+    ): List<MediaItem> = when {
         parentId == "root" -> {
             ensureRemote()
             buildList {
                 // Short titles: Android Auto puts them in narrow pills.
+                // Android Auto turns the first children into top tabs and puts
+                // the rest under More. Keep the three sources first:
+                // Phone / NAS / Radio, then Favorites, Playlists, Queue.
                 add(browse("local", "Phone"))
                 if (RemoteLibrary.isConnected) {
                     add(browse("remote", "NAS", RemoteLibrary.hostLabel))
                 }
+                add(browse(RadioAaIds.ROOT, "Radio", "Live stations"))
                 add(browse("favorites", "Favorites"))
                 add(browse("playlists", "Playlists"))
                 add(browse("queue", "Queue"))
@@ -652,6 +896,60 @@ class FaderMediaService : MediaLibraryService() {
             } ?: emptyList()
         }
 
+        parentId == RadioAaIds.ROOT -> listOf(
+            browse(RadioAaIds.FAVORITES, "Favorites", "Radio stations"),
+            browse(RadioAaIds.RECENT, "Recently played", "Radio stations"),
+            browse(RadioAaIds.POPULAR, "Popular stations", "Radio stations"),
+            browse(RadioAaIds.COUNTRIES, "Countries", "Radio stations"),
+            browse(RadioAaIds.GENRES, "Genres", "Radio stations"),
+        )
+
+        parentId == RadioAaIds.FAVORITES ->
+            radioStations(RadioContainer.Favorites, page, pageSize, RadioAaIds.FAVORITES)
+
+        parentId == RadioAaIds.RECENT ->
+            radioStations(RadioContainer.Recent, page, pageSize, RadioAaIds.RECENT)
+
+        parentId == RadioAaIds.POPULAR ->
+            radioStations(RadioContainer.Popular, page, pageSize, RadioAaIds.POPULAR)
+
+        parentId == RadioAaIds.COUNTRIES -> RadioAaCatalog.countries().map { facet ->
+            browse(
+                RadioAaIds.countryNode(facet.code),
+                listOfNotNull(RadioCountryFlag.of(facet.code), facet.name).joinToString(" "),
+                "${facet.count} stations",
+            )
+        }
+
+        parentId == RadioAaIds.GENRES -> RadioAaCatalog.genres().map { facet ->
+            browse(
+                RadioAaIds.genreNode(facet.name),
+                facet.name,
+                "${facet.count} stations",
+            )
+        }
+
+        parentId.startsWith("radio:country:") -> {
+            val code = RadioAaIds.countryCodeOf(parentId).orEmpty()
+            if (code.isBlank()) {
+                emptyList()
+            } else {
+                radioStations(
+                    RadioContainer.Country(code, RadioAaCatalog.countryName(code)),
+                    page,
+                    pageSize,
+                    parentId,
+                )
+            }
+        }
+
+        parentId.startsWith("radio:genre:") -> {
+            val tag = RadioAaIds.genreOf(parentId).orEmpty()
+            if (tag.isBlank()) emptyList() else {
+                radioStations(RadioContainer.Genre(tag), page, pageSize, parentId)
+            }
+        }
+
         parentId.startsWith("folder:") -> {
             val encoded = parentId.removePrefix("folder:")
             val remote = encoded.startsWith("http")
@@ -663,6 +961,60 @@ class FaderMediaService : MediaLibraryService() {
         }
 
         else -> emptyList()
+    }
+
+    private suspend fun radioStations(
+        container: RadioContainer,
+        page: Int = 0,
+        pageSize: Int = 0,
+        parentId: String? = null,
+    ): List<MediaItem> {
+        val size = if (pageSize > 0) pageSize else 100
+        val stations = RadioAaCatalog.stationsFor(this, container, page = page, pageSize = size)
+        // Never delay the station list for logo downloads. Cached logos are
+        // used immediately; missing ones are fetched in the background and
+        // the node is refreshed when they arrive.
+        prefetchMissingStationArtwork(stations, parentId)
+        return stations.map { station -> RadioAaMedia.item(station, container) }
+    }
+
+    /**
+     * Android Auto shows the row immediately, so resolve a station homepage
+     * and cache its logo BEFORE building the item. Only stations with no
+     * directory favicon pay this cost; bounded concurrency and timeout.
+     */
+    private fun prefetchMissingStationArtwork(
+        stations: List<RadioStation>,
+        parentId: String? = null,
+    ) {
+        val missing = stations.filter { it.faviconUrl == null }.take(30)
+        if (missing.isEmpty()) return
+        scope.launch(Dispatchers.IO) {
+            withTimeoutOrNull(8000) { prefetchStationArtwork(missing) }
+            if (parentId != null) {
+                withContext(Dispatchers.Main) {
+                    librarySession?.notifyChildrenChanged(parentId, 0, null)
+                }
+            }
+        }
+    }
+
+    private suspend fun prefetchStationArtwork(stations: List<RadioStation>) {
+        val cache = RadioDirectory.artworkCache(this)
+        val gate = Semaphore(3)
+        coroutineScope {
+            stations.map { station ->
+                async(Dispatchers.IO) {
+                    gate.withPermit {
+                        withTimeoutOrNull(2500) {
+                            val url = RadioDirectory.logoResolver.resolve(station)
+                                ?: return@withTimeoutOrNull
+                            cache.artworkFor(url)
+                        }
+                    }
+                }
+            }.awaitAll()
+        }
     }
 
     /**
@@ -768,6 +1120,33 @@ class FaderMediaService : MediaLibraryService() {
     }
 
     private fun itemForId(mediaId: String): MediaItem? = when {
+        RadioAaIds.isStation(mediaId) -> {
+            val id = RadioAaIds.stationIdOf(mediaId).orEmpty()
+            RadioAaCatalog.station(id)?.let { RadioAaMedia.item(it, null) }
+        }
+
+        mediaId == RadioAaIds.ROOT -> browse(mediaId, "Radio", "Live stations")
+        mediaId == RadioAaIds.FAVORITES -> browse(mediaId, "Favorites", "Radio stations")
+        mediaId == RadioAaIds.RECENT -> browse(mediaId, "Recently played", "Radio stations")
+        mediaId == RadioAaIds.POPULAR -> browse(mediaId, "Popular stations", "Radio stations")
+        mediaId == RadioAaIds.COUNTRIES -> browse(mediaId, "Countries", "Radio stations")
+        mediaId == RadioAaIds.GENRES -> browse(mediaId, "Genres", "Radio stations")
+        RadioAaIds.countryCodeOf(mediaId) != null -> {
+            val code = RadioAaIds.countryCodeOf(mediaId).orEmpty()
+            browse(
+                mediaId,
+                listOfNotNull(
+                    RadioCountryFlag.of(code),
+                    RadioAaCatalog.countryName(code),
+                ).joinToString(" "),
+                "Radio stations",
+            )
+        }
+
+        RadioAaIds.genreOf(mediaId) != null -> {
+            browse(mediaId, RadioAaIds.genreOf(mediaId).orEmpty(), "Radio stations")
+        }
+
         mediaId.startsWith("folder:") -> {
             val encoded = mediaId.removePrefix("folder:")
             val url = encoded.substringBefore("|")
@@ -791,6 +1170,7 @@ class FaderMediaService : MediaLibraryService() {
     /** Same, but keeps the container extra so a later setMediaItems expands. */
     private fun resolve(item: MediaItem): MediaItem? {
         val mediaId = item.mediaId
+        if (RadioAaIds.isStation(mediaId)) return item
         if (!mediaId.startsWith("track:")) return itemForId(mediaId)
         val url = mediaId.removePrefix("track:")
         val art = if (url.startsWith("http")) null else LocalLibrary.art(url)?.uri
@@ -813,6 +1193,136 @@ class FaderMediaService : MediaLibraryService() {
         val remote = url.startsWith("http")
         val name = parent.trimEnd('/').substringAfterLast('/')
         return "folder|${if (remote) 1 else 0}|$parent/|$name"
+    }
+
+    private fun RadioStation.matches(query: String): Boolean =
+        name.contains(query, true) ||
+            countryName.contains(query, true) ||
+            genreLabel.contains(query, true)
+
+    private suspend fun carSearch(
+        query: String,
+        parentId: String,
+        scope: AaSearchScope,
+    ): List<MediaItem> {
+        val q = query.trim()
+        if (q.length < 2) {
+            searchHits = emptyList()
+            return emptyList()
+        }
+        return when (scope) {
+            AaSearchScope.RADIO_COUNTRIES -> {
+                searchHits = emptyList()
+                RadioAaCatalog.countries()
+                    .filter { it.name.contains(q, ignoreCase = true) }
+                    .map { facet ->
+                        val flag = RadioCountryFlag.of(facet.code)
+                        browse(
+                            RadioAaIds.countryNode(facet.code),
+                            listOfNotNull(flag, facet.name).joinToString(" "),
+                            "${facet.count} stations",
+                        )
+                    }
+            }
+
+            AaSearchScope.RADIO_GENRES -> {
+                searchHits = emptyList()
+                RadioAaCatalog.genres()
+                    .filter { it.name.contains(q, ignoreCase = true) }
+                    .map { facet ->
+                        browse(
+                            RadioAaIds.genreNode(facet.name),
+                            facet.name,
+                            "${facet.count} stations",
+                        )
+                    }
+            }
+
+            AaSearchScope.RADIO -> {
+                searchHits = emptyList()
+                when {
+                    parentId == RadioAaIds.FAVORITES -> {
+                        val stations = RadioFavoritesStore.all(this)
+                            .filter { it.matches(q) }
+                            .take(60)
+                        prefetchMissingStationArtwork(stations)
+                        stations.map { RadioAaMedia.searchItem(it, RadioContainer.Favorites) }
+                    }
+
+                    parentId == RadioAaIds.RECENT -> {
+                        val stations = RadioHistoryStore.all(this)
+                            .filter { it.matches(q) }
+                            .take(60)
+                        prefetchMissingStationArtwork(stations)
+                        stations.map { RadioAaMedia.searchItem(it, RadioContainer.Recent) }
+                    }
+
+                    parentId == RadioAaIds.POPULAR -> {
+                        val stations = RadioAaCatalog.popular()
+                            .filter { it.matches(q) }
+                            .take(60)
+                        prefetchMissingStationArtwork(stations)
+                        stations.map { RadioAaMedia.searchItem(it, RadioContainer.Popular) }
+                    }
+
+                    RadioAaIds.countryCodeOf(parentId) != null -> {
+                        val code = RadioAaIds.countryCodeOf(parentId).orEmpty()
+                        val stations = RadioAaCatalog.searchCountry(q, code, 60)
+                        prefetchMissingStationArtwork(stations)
+                        stations.map {
+                            RadioAaMedia.searchItem(
+                                it,
+                                RadioContainer.Country(code, RadioAaCatalog.countryName(code)),
+                            )
+                        }
+                    }
+
+                    RadioAaIds.genreOf(parentId) != null -> {
+                        val tag = RadioAaIds.genreOf(parentId).orEmpty()
+                        val stations = RadioAaCatalog.searchGenre(q, tag, 60)
+                        prefetchMissingStationArtwork(stations)
+                        stations.map { RadioAaMedia.searchItem(it, RadioContainer.Genre(tag)) }
+                    }
+
+                    else -> {
+                        val stations = RadioAaCatalog.search(this, q, 60)
+                        prefetchMissingStationArtwork(stations)
+                        stations.map { RadioAaMedia.searchItem(it, RadioContainer.Search(q)) }
+                    }
+                }
+            }
+
+            AaSearchScope.FOLDER, AaSearchScope.LIST -> {
+                searchHits = emptyList()
+                children(parentId, 0, 0)
+                    .filter { item ->
+                        val title = item.mediaMetadata.title?.toString().orEmpty()
+                        val artist = item.mediaMetadata.artist?.toString().orEmpty()
+                        title.contains(q, ignoreCase = true) ||
+                            artist.contains(q, ignoreCase = true)
+                    }
+                    .take(100)
+            }
+
+            AaSearchScope.GENERAL -> {
+                val hits = Search.query(q, 100)
+                searchHits = hits
+                val music = hits.map { hit ->
+                    withArtist(hitItem(hit), "Music · " + hit.folderName)
+                }
+                val stations = RadioAaCatalog.search(this, q, 30)
+                prefetchMissingStationArtwork(stations)
+                val radio = stations.map {
+                    RadioAaMedia.searchItem(it, RadioContainer.Search(q))
+                }
+                (music + radio).take(130)
+            }
+        }
+    }
+
+    private fun withArtist(item: MediaItem, artist: String): MediaItem {
+        val metadata = item.mediaMetadata.buildUpon().setArtist(artist).build()
+        return item.buildUpon().setMediaMetadata(metadata).build()
     }
 
     private fun hitItem(hit: SearchHit): MediaItem = trackItem(

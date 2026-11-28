@@ -20,6 +20,12 @@ object NasStore {
     private var helper: Helper? = null
 
     private class Helper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, VERSION) {
+        init {
+            // Readers (UI, Android Auto browsing) must not wait for the
+            // background scanner's write transactions.
+            setWriteAheadLoggingEnabled(true)
+        }
+
         override fun onCreate(db: SQLiteDatabase) {
             db.execSQL(
                 "CREATE TABLE folder (" +

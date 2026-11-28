@@ -22,6 +22,9 @@ class MixerEngine(private val context: Context) : PlaybackEngine,
     private var repeatMode = 1
     private var shuffle = false
     private val shuffleOrder = ArrayList<Int>()
+    /** Bumped whenever the queue is replaced; pending commands from the old queue are dropped. */
+    @Volatile
+    private var queueGeneration = 0
     private var playing = false
     private var running = true
 
@@ -132,6 +135,11 @@ class MixerEngine(private val context: Context) : PlaybackEngine,
                 }
             }
         }
+    }
+
+    /** One command at a time: rapid Next/Prev must keep their order. */
+    private val commands = java.util.concurrent.Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "fader-commands").apply { isDaemon = true }
     }
 
     private val worker = Thread({ loop() }, "fader-mixer").apply {
@@ -508,6 +516,7 @@ class MixerEngine(private val context: Context) : PlaybackEngine,
         if (items.isEmpty()) {
             synchronized(lock) {
                 queue = items
+                queueGeneration++
                 a?.release()
                 b?.release()
                 a = null
@@ -529,6 +538,7 @@ class MixerEngine(private val context: Context) : PlaybackEngine,
         val channels = probe?.getOrNull(1) ?: 2
         synchronized(lock) {
             queue = items
+            queueGeneration++
             a?.release()
             b?.release()
             a = null
@@ -575,8 +585,12 @@ class MixerEngine(private val context: Context) : PlaybackEngine,
             pendingIndex = -1
             if (target != index) {
                 switchTo(target)
+                if (positionMs > 0) seekTo(positionMs)
+            } else {
+                // Same track: honour the position even when it is 0 (the car
+                // seek bar used to do nothing when dragged to the start).
+                seekTo(positionMs)
             }
-            if (positionMs > 0) seekTo(positionMs)
             if (playing) sink?.play()
         }
     }
@@ -666,7 +680,19 @@ class MixerEngine(private val context: Context) : PlaybackEngine,
     }
 
     override fun next() {
-        Thread { synchronized(lock) { nextOnWorker() } }.start()
+        if (commands.isShutdown) return
+        val generation = queueGeneration
+        runCatching {
+            commands.execute {
+                synchronized(lock) {
+                    if (generation == queueGeneration) {
+                        nextOnWorker()
+                    } else {
+                        EngineTrace.add("next dropped: queue replaced")
+                    }
+                }
+            }
+        }
     }
 
     private fun nextOnWorker() {
@@ -684,7 +710,19 @@ class MixerEngine(private val context: Context) : PlaybackEngine,
     }
 
     override fun previous() {
-        Thread { synchronized(lock) { previousOnWorker() } }.start()
+        if (commands.isShutdown) return
+        val generation = queueGeneration
+        runCatching {
+            commands.execute {
+                synchronized(lock) {
+                    if (generation == queueGeneration) {
+                        previousOnWorker()
+                    } else {
+                        EngineTrace.add("previous dropped: queue replaced")
+                    }
+                }
+            }
+        }
     }
 
     private fun previousOnWorker() {
@@ -831,6 +869,7 @@ class MixerEngine(private val context: Context) : PlaybackEngine,
             sink = null
             playing = false
         }
+        runCatching { commands.shutdownNow() }
         runCatching { worker.join(500) }
     }
 
