@@ -46,6 +46,10 @@ Fader for iPhone is an open-source music player featuring local music libraries,
 
 **Availability:** Source code published. An installable iPhone release is not yet available. The app requires building and signing with Xcode.
 
+**[Download Fader iOS 2.0.78 – Unsigned Build](https://github.com/apopescu666/Fader/releases/tag/ios-v2.0.78)**
+
+**Note:** This IPA is unsigned and intended for development purposes. It requires valid Apple code signing before installation on an iPhone.
+
 ### macOS
 
 **Music Library & Playlists**
