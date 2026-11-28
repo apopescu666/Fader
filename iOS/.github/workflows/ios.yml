@@ -1,0 +1,50 @@
+name: iOS build and tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available | head -30
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Shared core tests
+        run: swift test --package-path Packages/FaderCore
+
+      - name: Generate project
+        run: xcodegen generate --spec project.yml --project .
+
+      - name: Build for simulator
+        run: |
+          xcodebuild \
+            -project Fader.xcodeproj \
+            -scheme Fader \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath .build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: App tests on simulator
+        run: |
+          xcodebuild \
+            -project Fader.xcodeproj \
+            -scheme Fader \
+            -configuration Debug \
+            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
+            -derivedDataPath .build \
+            CODE_SIGNING_ALLOWED=NO \
+            test

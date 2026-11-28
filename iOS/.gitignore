@@ -1,0 +1,15 @@
+.build/
+.swift-out/
+.swift-home/
+.swiftpm-cache/
+.module-cache/
+.xcode-home/
+.tmp/
+DerivedData/
+dist/
+*.zip
+*.xcresult
+*.xcuserstate
+xcuserdata/
+.DS_Store
+.xcode-tmp/

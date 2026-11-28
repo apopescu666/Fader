@@ -1,0 +1,976 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		052DF2C3ED87813CC570BB18 /* AppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B849054D860B2ED38AC10A4C /* AppTests.swift */; };
+		05DC1E9DB89A407A424A66E0 /* LibraryRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67BEAE9F4325D487046FB32E /* LibraryRootView.swift */; };
+		0A1199231B4C4CC46FB5FAA4 /* FaderCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 67FEFBD2DB39BEB5EC76143D /* FaderCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		0EFAD289E2571C4D115F5A5C /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D03CD6D5CB78904CB7DE58F4 /* SessionStore.swift */; };
+		12673ADEB5353C521B93DBC4 /* Search.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F9979EC1D288D939F4E7435 /* Search.swift */; };
+		152B8A8212047E315A460032 /* UpNextSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0840D2EAF72C5FB448DE15F5 /* UpNextSheet.swift */; };
+		189C87BEBEADB46302A2FE12 /* FaderPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7D360A02B891C836E8C19F0 /* FaderPlayer.swift */; };
+		274F9B975CD9F4671C309CD3 /* StationEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E645F3C6E665EDB2FF12071B /* StationEditorView.swift */; };
+		29F64AA4F2582CC1D5179748 /* SearchRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CE9962C0E4347BF7CC2ABBA /* SearchRootView.swift */; };
+		33C0A85A3DDA7BFC26070AD0 /* RemoteLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69DE6BA041D22278EC019E4A /* RemoteLibraryView.swift */; };
+		39DE0F8B5526A950E3B24447 /* FolderAccessStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5988B3A2A4B594551FFFC2CA /* FolderAccessStore.swift */; };
+		3F628E66050DEC4F3A8C531F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 50F3A88FE5CE837111863122 /* Assets.xcassets */; };
+		48EB2B93EF3A7E925F27B354 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A89AF9EC256F6872A2A9E53F /* Models.swift */; };
+		593FB931E6C9BD3C0AC8C863 /* QueueView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB5C48EDD83EA5314546F3B8 /* QueueView.swift */; };
+		5CC19B2F0579D01AB3A0E3F5 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF445DB2A8BFAE5D1A84F5C /* RootView.swift */; };
+		6465E3215386497E19E8E0C2 /* FaderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F90313928716FD961265C2F /* FaderApp.swift */; };
+		6612AB44BCAADF7A136606C5 /* FavoritesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1197FC6169365B7072480148 /* FavoritesView.swift */; };
+		671584F532811190247C2F31 /* NowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 449F9C5143F6B65194CEFF45 /* NowPlayingView.swift */; };
+		6E9AC89FA78D319250FAC7BE /* RemoteLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A188484164697AC3FA4125 /* RemoteLibrary.swift */; };
+		763125DD2838961D642E5F85 /* FaderUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 503C96D03F6E5C659BEBFF0C /* FaderUITests.swift */; };
+		78DD091971CBDCECC399C7B7 /* RadioRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 191B95433F5301FA3DDC6AAD /* RadioRootView.swift */; };
+		801218E488D883226277C500 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC6AFD82991CD05BAF2AF759 /* Theme.swift */; };
+		82831F31770B8CF2A0225494 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B1C0E725DBFDA3A91BE5E3D /* SettingsView.swift */; };
+		8364D953A5B823D477E173A0 /* FavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71A381E5012E8BD2E90E2BD9 /* FavoritesStore.swift */; };
+		85065AE662028658183B169F /* ReorderEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00EC3F5F9330B5086F012033 /* ReorderEngine.swift */; };
+		875DC5F9EF2DD92688CDD9DF /* FaderCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 67FEFBD2DB39BEB5EC76143D /* FaderCore.framework */; };
+		8C1B6C64AC1F545C66EDE6AE /* WebDAVClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5C1C8B377097657D29D714 /* WebDAVClient.swift */; };
+		98F1E90DA57EE8D91004F00B /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8E52C7D5F30EA3E1A07696D /* AppState.swift */; };
+		9969A14A32E78FBAFFF5AD52 /* RemoteCredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DD1CE12B78B7428EF2642C6 /* RemoteCredentialStore.swift */; };
+		9BA11CD145FE7EA2DD0110F2 /* ID3ArtworkReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F673BC5ABA35BBEE3A86C83 /* ID3ArtworkReader.swift */; };
+		A4E425E4598A038C6CBE36AD /* ArtworkStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F1A745C41E81774A5F4A879 /* ArtworkStore.swift */; };
+		AA32190A5CF9021AD7216DC7 /* FileUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6C17CBABA1A8D1846655350 /* FileUtilities.swift */; };
+		AAE4A0B59AB30B5DC4BF90CF /* PlaylistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C03B65C2A3A979132E4648 /* PlaylistView.swift */; };
+		AB28C0B842E76AAF3A36A02C /* FolderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF7A1ABEAE77CD9E17E50681 /* FolderView.swift */; };
+		AB54108B8C6D2A116E7B6118 /* RadioListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CC4E3CB5AD9734ACFA721F8 /* RadioListView.swift */; };
+		AFD2FFD9C8FB164CC1CC570A /* RadioCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A8A8451C72508722BB8C20D /* RadioCore.swift */; };
+		B605E8EA32A5DFB9A7344EE3 /* ID3Parser.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4145D5BCB9C345DEE31814B /* ID3Parser.swift */; };
+		B689CB1AD3A489A2030090D4 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB45764A643FAE9D3494EE94 /* Components.swift */; };
+		B6F57AF26489A56EBE4FDC10 /* RadioLogoService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BF7F89D7D2BC8776CD8BBDD /* RadioLogoService.swift */; };
+		C33F916D59CD51F9231B6E3F /* FaderStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEFDBC695E1773F3B0F417B4 /* FaderStorage.swift */; };
+		CEB50F63DE6B10CEC1F7E9DE /* RadioStationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D51DD74520957ED9F5C11159 /* RadioStationView.swift */; };
+		D0D6D76DE621F25BC0576ED1 /* AppModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5491C2FEC28C9EACCB3F6B9 /* AppModels.swift */; };
+		D2E2C1D833B2EDB3DF5E210F /* FaderCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 67FEFBD2DB39BEB5EC76143D /* FaderCore.framework */; };
+		E7C54ED35233EE16D637E7DD /* RadioBrowserClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0CA073227136D192AE9854F /* RadioBrowserClient.swift */; };
+		EB0AC576BC074486D48F16F8 /* PlaylistStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5018AF7ADA26D82195B4EF55 /* PlaylistStore.swift */; };
+		EF9C94B61D0EDEC2003C1FEB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 513B4234984D2036E906CAF9 /* PrivacyInfo.xcprivacy */; };
+		F28B321A06FA2C866ED66529 /* FaderCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 67FEFBD2DB39BEB5EC76143D /* FaderCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		F507C154065B5B522539A41B /* RemoteMediaCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 318152BED87318C53679C221 /* RemoteMediaCache.swift */; };
+		F66ADD1FC3D8D5A96B1716B5 /* FLACArtworkReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F05D15F6AF721917730345DB /* FLACArtworkReader.swift */; };
+		F8206E338FEEB95EDC24FB63 /* RadioStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBED20658E2589F340F6FEBF /* RadioStore.swift */; };
+		FBB4BF8A47A0E281AF1FDB69 /* RadioController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B180AD8D5F8ACD3269C333B2 /* RadioController.swift */; };
+		FC2A6C38BB8112CBFB00D6DD /* LibraryManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BECE5C721563EE8FEF7EFEDC /* LibraryManager.swift */; };
+		FFDD35C0D1329FFCAD8AC739 /* PlaylistFileParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9372AC7907195485C5F5C0E7 /* PlaylistFileParser.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		30E8B2A74B2D7FA21DCA1733 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8DEBF0C286BE8BBA2E51C9EA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D1E7D2647C3B8626D11EDB09;
+			remoteInfo = Fader;
+		};
+		472303967095A5FC5D9AE6A1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8DEBF0C286BE8BBA2E51C9EA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C12C66560481C980A74B3FFC;
+			remoteInfo = FaderCore;
+		};
+		6C1318126B273403DEDDD01C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8DEBF0C286BE8BBA2E51C9EA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C12C66560481C980A74B3FFC;
+			remoteInfo = FaderCore;
+		};
+		D297B8DBE88FCA76A2B25410 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8DEBF0C286BE8BBA2E51C9EA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D1E7D2647C3B8626D11EDB09;
+			remoteInfo = Fader;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		2673CB8BA2E1E9575971E4A9 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				F28B321A06FA2C866ED66529 /* FaderCore.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		90CE6340793555B14A1FF142 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				0A1199231B4C4CC46FB5FAA4 /* FaderCore.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		00EC3F5F9330B5086F012033 /* ReorderEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReorderEngine.swift; sourceTree = "<group>"; };
+		0840D2EAF72C5FB448DE15F5 /* UpNextSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpNextSheet.swift; sourceTree = "<group>"; };
+		0A8A8451C72508722BB8C20D /* RadioCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioCore.swift; sourceTree = "<group>"; };
+		0D914780451D092ECB9B4B29 /* FaderUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FaderUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1197FC6169365B7072480148 /* FavoritesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesView.swift; sourceTree = "<group>"; };
+		191B95433F5301FA3DDC6AAD /* RadioRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioRootView.swift; sourceTree = "<group>"; };
+		1B1C0E725DBFDA3A91BE5E3D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		1DD1CE12B78B7428EF2642C6 /* RemoteCredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteCredentialStore.swift; sourceTree = "<group>"; };
+		1F1A745C41E81774A5F4A879 /* ArtworkStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkStore.swift; sourceTree = "<group>"; };
+		2BF7F89D7D2BC8776CD8BBDD /* RadioLogoService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioLogoService.swift; sourceTree = "<group>"; };
+		318152BED87318C53679C221 /* RemoteMediaCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteMediaCache.swift; sourceTree = "<group>"; };
+		42C03B65C2A3A979132E4648 /* PlaylistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistView.swift; sourceTree = "<group>"; };
+		449F9C5143F6B65194CEFF45 /* NowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingView.swift; sourceTree = "<group>"; };
+		4CC4E3CB5AD9734ACFA721F8 /* RadioListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioListView.swift; sourceTree = "<group>"; };
+		5018AF7ADA26D82195B4EF55 /* PlaylistStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistStore.swift; sourceTree = "<group>"; };
+		503C96D03F6E5C659BEBFF0C /* FaderUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaderUITests.swift; sourceTree = "<group>"; };
+		50F3A88FE5CE837111863122 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		513B4234984D2036E906CAF9 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		5988B3A2A4B594551FFFC2CA /* FolderAccessStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderAccessStore.swift; sourceTree = "<group>"; };
+		67BEAE9F4325D487046FB32E /* LibraryRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryRootView.swift; sourceTree = "<group>"; };
+		67FEFBD2DB39BEB5EC76143D /* FaderCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = FaderCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		69DE6BA041D22278EC019E4A /* RemoteLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteLibraryView.swift; sourceTree = "<group>"; };
+		6F9979EC1D288D939F4E7435 /* Search.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Search.swift; sourceTree = "<group>"; };
+		71A381E5012E8BD2E90E2BD9 /* FavoritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStore.swift; sourceTree = "<group>"; };
+		7F673BC5ABA35BBEE3A86C83 /* ID3ArtworkReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ID3ArtworkReader.swift; sourceTree = "<group>"; };
+		7FF445DB2A8BFAE5D1A84F5C /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		8F90313928716FD961265C2F /* FaderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaderApp.swift; sourceTree = "<group>"; };
+		9372AC7907195485C5F5C0E7 /* PlaylistFileParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistFileParser.swift; sourceTree = "<group>"; };
+		9CE9962C0E4347BF7CC2ABBA /* SearchRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchRootView.swift; sourceTree = "<group>"; };
+		A0CA073227136D192AE9854F /* RadioBrowserClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioBrowserClient.swift; sourceTree = "<group>"; };
+		A89AF9EC256F6872A2A9E53F /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		AB45764A643FAE9D3494EE94 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		AF5C1C8B377097657D29D714 /* WebDAVClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebDAVClient.swift; sourceTree = "<group>"; };
+		B180AD8D5F8ACD3269C333B2 /* RadioController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioController.swift; sourceTree = "<group>"; };
+		B849054D860B2ED38AC10A4C /* AppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTests.swift; sourceTree = "<group>"; };
+		B8E52C7D5F30EA3E1A07696D /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		BC6AFD82991CD05BAF2AF759 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		BD296FA91B21FEEC3C4AB087 /* FaderTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FaderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BECE5C721563EE8FEF7EFEDC /* LibraryManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryManager.swift; sourceTree = "<group>"; };
+		CEFDBC695E1773F3B0F417B4 /* FaderStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaderStorage.swift; sourceTree = "<group>"; };
+		CF7A1ABEAE77CD9E17E50681 /* FolderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderView.swift; sourceTree = "<group>"; };
+		D03CD6D5CB78904CB7DE58F4 /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
+		D51DD74520957ED9F5C11159 /* RadioStationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioStationView.swift; sourceTree = "<group>"; };
+		D6C17CBABA1A8D1846655350 /* FileUtilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileUtilities.swift; sourceTree = "<group>"; };
+		D70CD5AA03F4F4B745F2D905 /* Fader.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Fader.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E2A188484164697AC3FA4125 /* RemoteLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteLibrary.swift; sourceTree = "<group>"; };
+		E4145D5BCB9C345DEE31814B /* ID3Parser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ID3Parser.swift; sourceTree = "<group>"; };
+		E5491C2FEC28C9EACCB3F6B9 /* AppModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModels.swift; sourceTree = "<group>"; };
+		E645F3C6E665EDB2FF12071B /* StationEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationEditorView.swift; sourceTree = "<group>"; };
+		E7D360A02B891C836E8C19F0 /* FaderPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaderPlayer.swift; sourceTree = "<group>"; };
+		EBED20658E2589F340F6FEBF /* RadioStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioStore.swift; sourceTree = "<group>"; };
+		F05D15F6AF721917730345DB /* FLACArtworkReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FLACArtworkReader.swift; sourceTree = "<group>"; };
+		FB5C48EDD83EA5314546F3B8 /* QueueView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4189E2E0FC19CD718BA5AAE8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D2E2C1D833B2EDB3DF5E210F /* FaderCore.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AD61A94C3BE1B53D708104FF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				875DC5F9EF2DD92688CDD9DF /* FaderCore.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		10BBB3D19BBA6142E8D7D5A4 /* FaderCore */ = {
+			isa = PBXGroup;
+			children = (
+				CDCADC86A21103F6BD542CB2 /* Sources */,
+			);
+			path = FaderCore;
+			sourceTree = "<group>";
+		};
+		15EE3944D419597E6F992D05 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				E5491C2FEC28C9EACCB3F6B9 /* AppModels.swift */,
+				B8E52C7D5F30EA3E1A07696D /* AppState.swift */,
+				8F90313928716FD961265C2F /* FaderApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		27041CAA2CC9ABADAA1B87E7 /* Library */ = {
+			isa = PBXGroup;
+			children = (
+				BECE5C721563EE8FEF7EFEDC /* LibraryManager.swift */,
+			);
+			path = Library;
+			sourceTree = "<group>";
+		};
+		37144F41CCE6452280C98801 /* Storage */ = {
+			isa = PBXGroup;
+			children = (
+				1F1A745C41E81774A5F4A879 /* ArtworkStore.swift */,
+				CEFDBC695E1773F3B0F417B4 /* FaderStorage.swift */,
+				71A381E5012E8BD2E90E2BD9 /* FavoritesStore.swift */,
+				5988B3A2A4B594551FFFC2CA /* FolderAccessStore.swift */,
+				1DD1CE12B78B7428EF2642C6 /* RemoteCredentialStore.swift */,
+				E2A188484164697AC3FA4125 /* RemoteLibrary.swift */,
+				318152BED87318C53679C221 /* RemoteMediaCache.swift */,
+			);
+			path = Storage;
+			sourceTree = "<group>";
+		};
+		3E10753F7433E1C67F92EF60 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				10BBB3D19BBA6142E8D7D5A4 /* FaderCore */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		4534AC129B4969435E4DDC2A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D70CD5AA03F4F4B745F2D905 /* Fader.app */,
+				67FEFBD2DB39BEB5EC76143D /* FaderCore.framework */,
+				BD296FA91B21FEEC3C4AB087 /* FaderTests.xctest */,
+				0D914780451D092ECB9B4B29 /* FaderUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		600D6EF88E62A77B1D18C3D9 /* FaderCore */ = {
+			isa = PBXGroup;
+			children = (
+				D6C17CBABA1A8D1846655350 /* FileUtilities.swift */,
+				F05D15F6AF721917730345DB /* FLACArtworkReader.swift */,
+				7F673BC5ABA35BBEE3A86C83 /* ID3ArtworkReader.swift */,
+				E4145D5BCB9C345DEE31814B /* ID3Parser.swift */,
+				A89AF9EC256F6872A2A9E53F /* Models.swift */,
+				9372AC7907195485C5F5C0E7 /* PlaylistFileParser.swift */,
+				5018AF7ADA26D82195B4EF55 /* PlaylistStore.swift */,
+				A0CA073227136D192AE9854F /* RadioBrowserClient.swift */,
+				0A8A8451C72508722BB8C20D /* RadioCore.swift */,
+				EBED20658E2589F340F6FEBF /* RadioStore.swift */,
+				00EC3F5F9330B5086F012033 /* ReorderEngine.swift */,
+				6F9979EC1D288D939F4E7435 /* Search.swift */,
+				D03CD6D5CB78904CB7DE58F4 /* SessionStore.swift */,
+				AF5C1C8B377097657D29D714 /* WebDAVClient.swift */,
+			);
+			path = FaderCore;
+			sourceTree = "<group>";
+		};
+		72DD6C4B669ECF4FFF16F3AF /* Player */ = {
+			isa = PBXGroup;
+			children = (
+				E7D360A02B891C836E8C19F0 /* FaderPlayer.swift */,
+			);
+			path = Player;
+			sourceTree = "<group>";
+		};
+		881B31DAB2C2D8FA0D6D9AAA /* FaderUITests */ = {
+			isa = PBXGroup;
+			children = (
+				503C96D03F6E5C659BEBFF0C /* FaderUITests.swift */,
+			);
+			path = FaderUITests;
+			sourceTree = "<group>";
+		};
+		8A37AE2B83478ACD21D807F4 /* FaderApp */ = {
+			isa = PBXGroup;
+			children = (
+				15EE3944D419597E6F992D05 /* App */,
+				27041CAA2CC9ABADAA1B87E7 /* Library */,
+				72DD6C4B669ECF4FFF16F3AF /* Player */,
+				B86F77F04AE99965117FB211 /* Radio */,
+				9257D5E4D0E9F2B16AE02646 /* Resources */,
+				37144F41CCE6452280C98801 /* Storage */,
+				AA5F6868B30066F600D51E91 /* UI */,
+			);
+			path = FaderApp;
+			sourceTree = "<group>";
+		};
+		9257D5E4D0E9F2B16AE02646 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				50F3A88FE5CE837111863122 /* Assets.xcassets */,
+				513B4234984D2036E906CAF9 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		969040C9DA1BD10448F3263D /* FaderAppTests */ = {
+			isa = PBXGroup;
+			children = (
+				B849054D860B2ED38AC10A4C /* AppTests.swift */,
+			);
+			path = FaderAppTests;
+			sourceTree = "<group>";
+		};
+		AA5F6868B30066F600D51E91 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				AB45764A643FAE9D3494EE94 /* Components.swift */,
+				1197FC6169365B7072480148 /* FavoritesView.swift */,
+				CF7A1ABEAE77CD9E17E50681 /* FolderView.swift */,
+				67BEAE9F4325D487046FB32E /* LibraryRootView.swift */,
+				449F9C5143F6B65194CEFF45 /* NowPlayingView.swift */,
+				42C03B65C2A3A979132E4648 /* PlaylistView.swift */,
+				FB5C48EDD83EA5314546F3B8 /* QueueView.swift */,
+				4CC4E3CB5AD9734ACFA721F8 /* RadioListView.swift */,
+				191B95433F5301FA3DDC6AAD /* RadioRootView.swift */,
+				D51DD74520957ED9F5C11159 /* RadioStationView.swift */,
+				69DE6BA041D22278EC019E4A /* RemoteLibraryView.swift */,
+				7FF445DB2A8BFAE5D1A84F5C /* RootView.swift */,
+				9CE9962C0E4347BF7CC2ABBA /* SearchRootView.swift */,
+				1B1C0E725DBFDA3A91BE5E3D /* SettingsView.swift */,
+				E645F3C6E665EDB2FF12071B /* StationEditorView.swift */,
+				BC6AFD82991CD05BAF2AF759 /* Theme.swift */,
+				0840D2EAF72C5FB448DE15F5 /* UpNextSheet.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		B86F77F04AE99965117FB211 /* Radio */ = {
+			isa = PBXGroup;
+			children = (
+				B180AD8D5F8ACD3269C333B2 /* RadioController.swift */,
+				2BF7F89D7D2BC8776CD8BBDD /* RadioLogoService.swift */,
+			);
+			path = Radio;
+			sourceTree = "<group>";
+		};
+		CDCADC86A21103F6BD542CB2 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				600D6EF88E62A77B1D18C3D9 /* FaderCore */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		CFFC267E5473C6D71B09C4E5 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				969040C9DA1BD10448F3263D /* FaderAppTests */,
+				881B31DAB2C2D8FA0D6D9AAA /* FaderUITests */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		FB4F61E0929FFD8BE891AE64 = {
+			isa = PBXGroup;
+			children = (
+				8A37AE2B83478ACD21D807F4 /* FaderApp */,
+				3E10753F7433E1C67F92EF60 /* Packages */,
+				CFFC267E5473C6D71B09C4E5 /* Tests */,
+				4534AC129B4969435E4DDC2A /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		16978178F31E288885A98694 /* FaderTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 267CDBD08DFB97C7560BEE6F /* Build configuration list for PBXNativeTarget "FaderTests" */;
+			buildPhases = (
+				12D3062B880F6E56249600FC /* Sources */,
+				4189E2E0FC19CD718BA5AAE8 /* Frameworks */,
+				90CE6340793555B14A1FF142 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D4B7E18A6CBCAC479203511D /* PBXTargetDependency */,
+				316CAE094AA2DF884BD5B114 /* PBXTargetDependency */,
+			);
+			name = FaderTests;
+			packageProductDependencies = (
+			);
+			productName = FaderTests;
+			productReference = BD296FA91B21FEEC3C4AB087 /* FaderTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		7B32B4643B3F6410DAF53390 /* FaderUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3E9BA05BAE538F108593ABF7 /* Build configuration list for PBXNativeTarget "FaderUITests" */;
+			buildPhases = (
+				4E0885CCB2E9035A13762853 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				83CA15F9EBF7AA740CF6A7E2 /* PBXTargetDependency */,
+			);
+			name = FaderUITests;
+			packageProductDependencies = (
+			);
+			productName = FaderUITests;
+			productReference = 0D914780451D092ECB9B4B29 /* FaderUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		C12C66560481C980A74B3FFC /* FaderCore */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8ED1B7F593569A4A5584BE7E /* Build configuration list for PBXNativeTarget "FaderCore" */;
+			buildPhases = (
+				9B5369188160D4AAFF0A7D3B /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FaderCore;
+			packageProductDependencies = (
+			);
+			productName = FaderCore;
+			productReference = 67FEFBD2DB39BEB5EC76143D /* FaderCore.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		D1E7D2647C3B8626D11EDB09 /* Fader */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 81AA70AA6DBCB5841A7613DE /* Build configuration list for PBXNativeTarget "Fader" */;
+			buildPhases = (
+				37E7AA660F8C36ED72662E73 /* Sources */,
+				578567F8678009F8A17691F9 /* Resources */,
+				AD61A94C3BE1B53D708104FF /* Frameworks */,
+				2673CB8BA2E1E9575971E4A9 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				794F0E157748B52E7038B46B /* PBXTargetDependency */,
+			);
+			name = Fader;
+			packageProductDependencies = (
+			);
+			productName = Fader;
+			productReference = D70CD5AA03F4F4B745F2D905 /* Fader.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8DEBF0C286BE8BBA2E51C9EA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					7B32B4643B3F6410DAF53390 = {
+						TestTargetID = D1E7D2647C3B8626D11EDB09;
+					};
+					D1E7D2647C3B8626D11EDB09 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 2497EEE39760838D52079795 /* Build configuration list for PBXProject "Fader" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = FB4F61E0929FFD8BE891AE64;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4534AC129B4969435E4DDC2A /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C12C66560481C980A74B3FFC /* FaderCore */,
+				D1E7D2647C3B8626D11EDB09 /* Fader */,
+				7B32B4643B3F6410DAF53390 /* FaderUITests */,
+				16978178F31E288885A98694 /* FaderTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		578567F8678009F8A17691F9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3F628E66050DEC4F3A8C531F /* Assets.xcassets in Resources */,
+				EF9C94B61D0EDEC2003C1FEB /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		12D3062B880F6E56249600FC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				052DF2C3ED87813CC570BB18 /* AppTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		37E7AA660F8C36ED72662E73 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D0D6D76DE621F25BC0576ED1 /* AppModels.swift in Sources */,
+				98F1E90DA57EE8D91004F00B /* AppState.swift in Sources */,
+				A4E425E4598A038C6CBE36AD /* ArtworkStore.swift in Sources */,
+				B689CB1AD3A489A2030090D4 /* Components.swift in Sources */,
+				6465E3215386497E19E8E0C2 /* FaderApp.swift in Sources */,
+				189C87BEBEADB46302A2FE12 /* FaderPlayer.swift in Sources */,
+				C33F916D59CD51F9231B6E3F /* FaderStorage.swift in Sources */,
+				8364D953A5B823D477E173A0 /* FavoritesStore.swift in Sources */,
+				6612AB44BCAADF7A136606C5 /* FavoritesView.swift in Sources */,
+				39DE0F8B5526A950E3B24447 /* FolderAccessStore.swift in Sources */,
+				AB28C0B842E76AAF3A36A02C /* FolderView.swift in Sources */,
+				FC2A6C38BB8112CBFB00D6DD /* LibraryManager.swift in Sources */,
+				05DC1E9DB89A407A424A66E0 /* LibraryRootView.swift in Sources */,
+				671584F532811190247C2F31 /* NowPlayingView.swift in Sources */,
+				AAE4A0B59AB30B5DC4BF90CF /* PlaylistView.swift in Sources */,
+				593FB931E6C9BD3C0AC8C863 /* QueueView.swift in Sources */,
+				FBB4BF8A47A0E281AF1FDB69 /* RadioController.swift in Sources */,
+				AB54108B8C6D2A116E7B6118 /* RadioListView.swift in Sources */,
+				B6F57AF26489A56EBE4FDC10 /* RadioLogoService.swift in Sources */,
+				78DD091971CBDCECC399C7B7 /* RadioRootView.swift in Sources */,
+				CEB50F63DE6B10CEC1F7E9DE /* RadioStationView.swift in Sources */,
+				9969A14A32E78FBAFFF5AD52 /* RemoteCredentialStore.swift in Sources */,
+				6E9AC89FA78D319250FAC7BE /* RemoteLibrary.swift in Sources */,
+				33C0A85A3DDA7BFC26070AD0 /* RemoteLibraryView.swift in Sources */,
+				F507C154065B5B522539A41B /* RemoteMediaCache.swift in Sources */,
+				5CC19B2F0579D01AB3A0E3F5 /* RootView.swift in Sources */,
+				29F64AA4F2582CC1D5179748 /* SearchRootView.swift in Sources */,
+				82831F31770B8CF2A0225494 /* SettingsView.swift in Sources */,
+				274F9B975CD9F4671C309CD3 /* StationEditorView.swift in Sources */,
+				801218E488D883226277C500 /* Theme.swift in Sources */,
+				152B8A8212047E315A460032 /* UpNextSheet.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E0885CCB2E9035A13762853 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				763125DD2838961D642E5F85 /* FaderUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9B5369188160D4AAFF0A7D3B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F66ADD1FC3D8D5A96B1716B5 /* FLACArtworkReader.swift in Sources */,
+				AA32190A5CF9021AD7216DC7 /* FileUtilities.swift in Sources */,
+				9BA11CD145FE7EA2DD0110F2 /* ID3ArtworkReader.swift in Sources */,
+				B605E8EA32A5DFB9A7344EE3 /* ID3Parser.swift in Sources */,
+				48EB2B93EF3A7E925F27B354 /* Models.swift in Sources */,
+				FFDD35C0D1329FFCAD8AC739 /* PlaylistFileParser.swift in Sources */,
+				EB0AC576BC074486D48F16F8 /* PlaylistStore.swift in Sources */,
+				E7C54ED35233EE16D637E7DD /* RadioBrowserClient.swift in Sources */,
+				AFD2FFD9C8FB164CC1CC570A /* RadioCore.swift in Sources */,
+				F8206E338FEEB95EDC24FB63 /* RadioStore.swift in Sources */,
+				85065AE662028658183B169F /* ReorderEngine.swift in Sources */,
+				12673ADEB5353C521B93DBC4 /* Search.swift in Sources */,
+				0EFAD289E2571C4D115F5A5C /* SessionStore.swift in Sources */,
+				8C1B6C64AC1F545C66EDE6AE /* WebDAVClient.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		316CAE094AA2DF884BD5B114 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C12C66560481C980A74B3FFC /* FaderCore */;
+			targetProxy = 6C1318126B273403DEDDD01C /* PBXContainerItemProxy */;
+		};
+		794F0E157748B52E7038B46B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C12C66560481C980A74B3FFC /* FaderCore */;
+			targetProxy = 472303967095A5FC5D9AE6A1 /* PBXContainerItemProxy */;
+		};
+		83CA15F9EBF7AA740CF6A7E2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D1E7D2647C3B8626D11EDB09 /* Fader */;
+			targetProxy = D297B8DBE88FCA76A2B25410 /* PBXContainerItemProxy */;
+		};
+		D4B7E18A6CBCAC479203511D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D1E7D2647C3B8626D11EDB09 /* Fader */;
+			targetProxy = 30E8B2A74B2D7FA21DCA1733 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0A924775D073DCE7762BB88D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 78;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FaderApp/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 2.0.78;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fader.player.ios;
+				PRODUCT_NAME = Fader;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		0E49DC7FA3289F3771E9A5A4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		4117FA20EA6B0F4621824703 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 78;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FaderApp/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 2.0.78;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fader.player.ios;
+				PRODUCT_NAME = Fader;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		89F1BA211223253C77F31F1C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.fader.player.core;
+				PRODUCT_NAME = FaderCore;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		909080CAEE30038207C7651F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.fader.player.ios.tests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Fader.app/Fader";
+			};
+			name = Release;
+		};
+		AED65F7BDF3A9F6A4C3BCC89 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.fader.player.ios.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Fader;
+			};
+			name = Release;
+		};
+		B46F623E2F11F78DF6809C87 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.fader.player.core;
+				PRODUCT_NAME = FaderCore;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		CD5D9CCE764CD0252585ED0A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		F111D6D302E7D430B2BEC4AC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.fader.player.ios.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Fader;
+			};
+			name = Debug;
+		};
+		FBF98DDA0CB5B255AD86E5FC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.fader.player.ios.tests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Fader.app/Fader";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2497EEE39760838D52079795 /* Build configuration list for PBXProject "Fader" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0E49DC7FA3289F3771E9A5A4 /* Debug */,
+				CD5D9CCE764CD0252585ED0A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		267CDBD08DFB97C7560BEE6F /* Build configuration list for PBXNativeTarget "FaderTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FBF98DDA0CB5B255AD86E5FC /* Debug */,
+				909080CAEE30038207C7651F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		3E9BA05BAE538F108593ABF7 /* Build configuration list for PBXNativeTarget "FaderUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F111D6D302E7D430B2BEC4AC /* Debug */,
+				AED65F7BDF3A9F6A4C3BCC89 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		81AA70AA6DBCB5841A7613DE /* Build configuration list for PBXNativeTarget "Fader" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4117FA20EA6B0F4621824703 /* Debug */,
+				0A924775D073DCE7762BB88D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8ED1B7F593569A4A5584BE7E /* Build configuration list for PBXNativeTarget "FaderCore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				89F1BA211223253C77F31F1C /* Debug */,
+				B46F623E2F11F78DF6809C87 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8DEBF0C286BE8BBA2E51C9EA /* Project object */;
+}
