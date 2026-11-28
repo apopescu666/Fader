@@ -30,6 +30,14 @@ A native music player for Android smartphones, featuring a custom audio engine, 
 
 ## Screenshots
 
+### Windows — Version 2.0.78
+
+A native-style music player for Windows, featuring local music libraries, playlists, crossfade playback, online radio, global search, favorites, and a responsive interface.
+
+**[Download Fader for Windows 2.0.78](https://github.com/apopescu666/Fader/releases/tag/windows-v2.0.78)**
+
+**[Windows Source Code & Documentation](https://github.com/apopescu666/Fader/tree/main/Windows)**
+
 ### macOS
 
 **Music Library & Playlists**
