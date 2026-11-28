@@ -1,0 +1,3 @@
+7f8226a856193255ad807e2a2b06bd6bc06ea0e14803da6d91aaedf9290b1fdf  Fader-Setup-2.0.78-Windows.exe
+0905c5fb1b77d9eb2b19b77fb2dfa4efd16124e1ae94d5b72803dbb09b327e56  Fader-Portable-2.0.78-Windows.exe
+9863eaa01d88ca0c4e930672dd3f261327ad422c39f3cf692802b7dbe4f32e17  Fader-2.0.78-Windows-x64.zip

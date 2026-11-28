@@ -1,0 +1,24 @@
+Fader for Windows 2.0.78 — install
+
+1. Install: run Fader-Setup-2.0.78-Windows.exe. The installer is per-user and
+   does not need administrator rights. It can create Start-menu/desktop shortcuts
+   and registers supported audio/playlist file associations.
+
+   Portable: unzip Fader-2.0.78-Windows-x64.zip and run Fader.exe.
+
+2. The build is not code-signed. Windows SmartScreen may warn. Verify the
+   SHA-256 from SHA256SUMS.txt, then choose "More info" -> "Run anyway" only if
+   you trust the source.
+
+3. Data is stored in %APPDATA%\FaderPlayer. Music files are never copied or
+   modified. Uninstalling Fader leaves your library/playlists/session/radio data
+   in place.
+
+4. Add music: click + next to Music Folders, or drop folders on the Library.
+   Open a single audio file from Explorer to start Fader Lite.
+
+5. Radio requires internet access. Streams must be HTTPS; the directory and
+   station logos are loaded on demand and cached locally.
+
+Known limitation: WMA playback is not supported by the Chromium decoder and
+will report a playback error.
