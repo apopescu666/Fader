@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://apopescu666.github.io/Fader/sitemap.xml

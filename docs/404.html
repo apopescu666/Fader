@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#07090F" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23052a52'/%3E%3Cpath d='M4 16h3M10 9v14M16 5v22M22 11v10M28 15v2' stroke='%2300e0ff' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <title>Page not found — Fader</title>
+    <style>:root{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;--bg:#07090f;--text:#f5f7ff;--muted:#a0a8ba;--faint:#6f798d;--border:#a0a8ba29}*{box-sizing:border-box}body{min-height:100svh;color:var(--text);-webkit-font-smoothing:antialiased;background:radial-gradient(900px 520px at 80% -10%,#8247ff33,#0000 65%),radial-gradient(700px 460px at 8% 0,#00b8ff24,#0000 65%),#07090f;place-items:center;margin:0;padding:28px;font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;display:grid}.wrap{text-align:center;width:min(100%,620px)}.brand{color:var(--text);letter-spacing:-.04em;align-items:center;gap:11px;margin-bottom:42px;font-size:21px;font-weight:700;text-decoration:none;display:inline-flex}.mark{background:linear-gradient(140deg,#052a52,#0098d8 45%,#00e0d0);border-radius:11px;place-items:center;width:38px;height:38px;display:grid;box-shadow:0 0 0 1px #ffffff24,0 0 26px -4px #00b8ff99}.mark svg{width:26px;height:26px}.code{letter-spacing:.24em;text-transform:uppercase;color:#8fd8ff;font-size:12px;font-weight:650}h1{letter-spacing:-.055em;background:linear-gradient(175deg,#fff 15%,#b6c1da 100%);color:#0000;-webkit-background-clip:text;background-clip:text;margin:16px 0 0;font-size:clamp(2.7rem,8vw,4.6rem);font-weight:700;line-height:.98}p{max-width:46ch;color:var(--muted);margin:20px auto 0;font-size:14px;line-height:1.7}.actions{flex-wrap:wrap;justify-content:center;gap:10px;margin-top:32px;display:flex}.btn{border:1px solid var(--border);min-height:48px;color:var(--text);border-radius:12px;justify-content:center;align-items:center;gap:8px;padding:0 22px;font-size:12.5px;font-weight:600;text-decoration:none;transition:transform .2s,background .2s,border-color .2s;display:inline-flex}.btn:hover{transform:translateY(-1px)}.btn-primary{background:linear-gradient(105deg,#00a8f2,#5d6bff 48%,#8247ff);border-color:#ffffff2e;box-shadow:0 14px 30px -14px #0084ffb3}.btn-ghost{background:#ffffff08}.btn-ghost:hover{background:#ffffff0f;border-color:#a0a8ba4d}.hint{color:var(--faint);margin-top:26px;font-size:10.5px}.hint a{color:#9fcfff;text-underline-offset:3px}.wave{opacity:.6;width:min(340px,80%);height:44px;margin:0 auto 26px;display:block}:focus-visible{outline-offset:3px;border-radius:5px;outline:2px solid #00b8ff}</style>
+  </head>
+  <body>
+    <main class="wrap">
+      <a class="brand" href="/Fader/" data-home>
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#eaffff" stroke-width="1.8" stroke-linecap="round">
+            <path d="M3 12h1.5M7 7v10M10.5 4v16M14 8v8M17.5 5v14M21 11v2" />
+          </svg>
+        </span>
+        <span>Fader</span>
+      </a>
+
+      <svg class="wave" viewBox="0 0 340 44" fill="none" aria-hidden="true">
+        <path
+          d="M0 28 C 40 28 50 8 90 8 S 140 36 180 36 230 10 270 10 320 30 340 30"
+          stroke="url(#g)"
+          stroke-width="1.4"
+        />
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="0">
+            <stop stop-color="#00B8FF" stop-opacity="0" />
+            <stop offset=".4" stop-color="#00B8FF" />
+            <stop offset="1" stop-color="#8247FF" stop-opacity=".2" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <p class="code">Error 404</p>
+      <h1>This track is missing.</h1>
+      <p>
+        The page you are looking for may have moved, or the link may be incomplete. Head back to
+        Fader and keep the music playing.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/Fader/" data-home>Back to Fader</a>
+        <a class="btn btn-ghost" href="https://github.com/apopescu666/Fader" rel="noopener">
+          View on GitHub
+        </a>
+      </div>
+      <p class="hint">
+        Looking for downloads? They live at
+        <a href="/Fader/" data-home>the Fader home page</a>.
+      </p>
+    </main>
+
+    <script>
+      // Works for GitHub Pages project sites (/Fader/...) and custom domains.
+      (function () {
+        var repo = 'Fader';
+        var first = window.location.pathname.split('/').filter(Boolean)[0];
+        var base = first === repo ? '/' + repo + '/' : '/';
+        document.querySelectorAll('[data-home]').forEach(function (link) {
+          link.setAttribute('href', base);
+        });
+      })();
+    </script>
+  </body>
+</html>
