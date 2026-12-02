@@ -60,12 +60,11 @@
         "description": "A modern music player designed for seamless listening across your devices.",
         "url": "https://apopescu666.github.io/Fader/",
         "downloadUrl": "https://github.com/apopescu666/Fader/releases",
-        "softwareVersion": "2.0.78",
         "sameAs": ["https://github.com/apopescu666/Fader"],
         "author": { "@type": "Organization", "name": "Fader" }
       }
     </script>
-    <script type="module" crossorigin src="/Fader/bundle/main-Dwyf1ZQ3.js"></script>
+    <script type="module" crossorigin src="/Fader/bundle/main-U0Lu9vDW.js"></script>
     <link rel="stylesheet" crossorigin href="/Fader/bundle/main-C1tgBKBu.css">
   </head>
 
@@ -348,7 +347,7 @@
           <div class="hero-copy">
             <a class="release-pill" href="./#whats-new">
               <span class="pulse-dot" aria-hidden="true"></span>
-              <span>Fader 2.0.78 is available</span>
+              <span>Latest Fader releases are available</span>
               <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
             </a>
 
@@ -524,7 +523,7 @@
                     <svg class="icon icon-brand" aria-hidden="true"><use href="#i-apple"></use></svg>
                     macOS
                   </span>
-                  <span class="family-version">2.0 · Build 85</span>
+                  <span class="family-version" data-family-version="macos">2.0 · Build 85</span>
                 </div>
                 <p class="family-note">Library, queue and Up Next — original capture.</p>
               </article>
@@ -554,7 +553,7 @@
                     <svg class="icon icon-brand" aria-hidden="true"><use href="#i-windows"></use></svg>
                     Windows
                   </span>
-                  <span class="family-version">2.0.78</span>
+                  <span class="family-version" data-family-version="windows">2.0.78</span>
                 </div>
                 <p class="family-note">Dark appearance — original Windows capture.</p>
               </article>
@@ -585,7 +584,7 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-tv"></use></svg>
                     Android TV
                   </span>
-                  <span class="family-version">1.0</span>
+                  <span class="family-version" data-family-version="android-tv">1.0</span>
                 </div>
                 <p class="family-note">Brand preview · TV UI capture coming soon.</p>
               </article>
@@ -611,7 +610,7 @@
                     <svg class="icon icon-brand" aria-hidden="true"><use href="#i-android"></use></svg>
                     Android
                   </span>
-                  <span class="family-version">2.1.7</span>
+                  <span class="family-version" data-family-version="android">2.1.7</span>
                 </div>
                 <p class="family-note">Local, WebDAV and Radio — original capture.</p>
               </article>
@@ -641,7 +640,7 @@
                     <svg class="icon icon-brand" aria-hidden="true"><use href="#i-apple"></use></svg>
                     iPhone
                   </span>
-                  <span class="family-version">2.0.78</span>
+                  <span class="family-version" data-family-version="iphone">2.0.78 · Dev</span>
                 </div>
                 <p class="family-note">Brand preview · iOS UI capture coming soon.</p>
               </article>
@@ -671,7 +670,7 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-car"></use></svg>
                     Android Auto
                   </span>
-                  <span class="family-version">via Fader Android</span>
+                  <span class="family-version" data-family-version="android-auto">via Fader Android</span>
                 </div>
                 <p class="family-note">Radio, music and favorites on the road.</p>
               </article>
@@ -829,7 +828,7 @@
                 rel="noopener"
               >
                 <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
-                Download for macOS
+                <span data-download-label>Download macOS 2.0</span>
               </a>
               <p class="download-size" data-size>4.9 MB · Apple Silicon DMG</p>
 
@@ -854,13 +853,13 @@
                     Ad-hoc signed, not notarized. If macOS blocks the first launch, allow it under
                     System Settings → Privacy &amp; Security.
                   </p>
-                  <h4>SHA-256</h4>
+                  <div data-checksum-block><h4>SHA-256</h4>
                   <div class="checksum">
                     <code data-checksum>febc66c18589004d4aee649880fcee517dcf3285b1d6fd83a3c8b47d3f3c3e89</code>
                     <button class="copy-btn" type="button" data-copy aria-label="Copy SHA-256 checksum">
                       <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
                     </button>
-                  </div>
+                  </div></div>
                 </div>
               </details>
             </article>
@@ -893,7 +892,7 @@
               </div>
               <div class="version-row">
                 <span class="version-pill" data-version>2.0.78</span>
-                <span class="version-build" data-build>Installer</span>
+                <span class="version-build" data-build>Setup installer</span>
               </div>
               <p class="download-req">Windows 10 / 11 · x64</p>
               <a
@@ -903,7 +902,7 @@
                 rel="noopener"
               >
                 <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
-                Download for Windows
+                <span data-download-label>Download Setup 2.0.78</span>
               </a>
               <p class="download-size" data-size>120.1 MB · Setup EXE</p>
 
@@ -935,18 +934,21 @@
                       href="https://github.com/apopescu666/Fader/releases/download/windows-v2.0.78/Fader-Portable-2.0.78-Windows.exe"
                       target="_blank"
                       rel="noopener noreferrer"
+                      data-download-portable
+                      title="Fader-Portable-2.0.78-Windows.exe"
                     >
-                      Fader-Portable-2.0.78-Windows.exe
+                      <span data-portable-label>Download Portable 2.0.78</span>
                       <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
                     </a>
+                    <span data-portable-missing hidden>No portable build is available for this release.</span>
                   </p>
-                  <h4>SHA-256</h4>
+                  <div data-checksum-block><h4>SHA-256</h4>
                   <div class="checksum">
                     <code data-checksum>7f8226a856193255ad807e2a2b06bd6bc06ea0e14803da6d91aaedf9290b1fdf</code>
                     <button class="copy-btn" type="button" data-copy aria-label="Copy SHA-256 checksum">
                       <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
                     </button>
-                  </div>
+                  </div></div>
                 </div>
               </details>
             </article>
@@ -985,7 +987,7 @@
                 rel="noopener"
               >
                 <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
-                Download APK
+                <span data-download-label>Download APK 2.1.7</span>
               </a>
               <p class="download-size" data-size>29.7 MB · Signed APK</p>
 
@@ -1011,13 +1013,13 @@
                     This APK is signed with the project's local debug key — intended for testing,
                     not for store distribution.
                   </p>
-                  <h4>SHA-256</h4>
+                  <div data-checksum-block><h4>SHA-256</h4>
                   <div class="checksum">
                     <code data-checksum>47c9c84d165dc3daa9f10b048ec9c1c01369fd061513f3d53b655e1d01c52460</code>
                     <button class="copy-btn" type="button" data-copy aria-label="Copy SHA-256 checksum">
                       <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
                     </button>
-                  </div>
+                  </div></div>
                 </div>
               </details>
             </article>
@@ -1061,7 +1063,7 @@
                 rel="noopener"
               >
                 <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
-                Download TV APK
+                <span data-download-label>Download TV APK 1.0</span>
               </a>
               <p class="download-size" data-size>8.2 MB · TV APK</p>
 
@@ -1086,13 +1088,13 @@
                     Prototype edition: SMB share browsing is a bounded index, not a full library
                     scan. Very large shares may be marked partial.
                   </p>
-                  <h4>SHA-256</h4>
+                  <div data-checksum-block><h4>SHA-256</h4>
                   <div class="checksum">
                     <code data-checksum>75c97985897c13ddab80a32f22f54857fc24bf044f243d9cec9657160032a626</code>
                     <button class="copy-btn" type="button" data-copy aria-label="Copy SHA-256 checksum">
                       <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
                     </button>
-                  </div>
+                  </div></div>
                 </div>
               </details>
             </article>
@@ -1125,7 +1127,7 @@
               </div>
               <div class="version-row">
                 <span class="version-pill version-pill-warn" data-version>2.0.78</span>
-                <span class="version-build" data-build>Unsigned · Pre-release</span>
+                <span class="version-build" data-build>Unsigned dev build</span>
               </div>
               <p class="download-req">iOS 17+ · arm64</p>
               <a
@@ -1135,7 +1137,7 @@
                 rel="noopener"
               >
                 <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
-                Download unsigned IPA
+                <span data-download-label>Download IPA 2.0.78</span>
               </a>
               <p class="download-size download-size-warn" data-size>3.4 MB · requires signing</p>
 
@@ -1143,7 +1145,7 @@
                 <summary>Release details <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary>
                 <div class="details-body">
                   <h4>System requirements</h4>
-                  <p>iOS 17 or later, arm64 device. Build 78.</p>
+                  <p>iOS 17 or later, arm64 device.</p>
                   <h4>Installation</h4>
                   <ol>
                     <li>Sign the IPA with your own Apple ID / Developer Team.</li>
@@ -1160,13 +1162,13 @@
                     This IPA is not signed and cannot be installed directly. Free Apple ID
                     signatures expire after 7 days; paid developer signatures last longer.
                   </p>
-                  <h4>SHA-256</h4>
+                  <div data-checksum-block><h4>SHA-256</h4>
                   <div class="checksum">
                     <code data-checksum>66274adf6a1f69fdcefa07218b93392f1e8c11292a16c5f216d691fdf01cc452</code>
                     <button class="copy-btn" type="button" data-copy aria-label="Copy SHA-256 checksum">
                       <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
                     </button>
-                  </div>
+                  </div></div>
                 </div>
               </details>
             </article>
@@ -1674,11 +1676,11 @@
               <summary>How do I install Fader on macOS?<svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary>
               <div class="faq-body">
                 <p>
-                  Fader 2.0 requires macOS 14 Sonoma or later on Apple Silicon. Quit any older
-                  copy, open <code>Fader 2.0.dmg</code>, drag <strong>Fader.app</strong> into
-                  Applications and confirm the replacement. The app is ad-hoc signed, not
-                  notarized; if macOS blocks the first launch, allow it under System Settings →
-                  Privacy &amp; Security.
+                  Fader requires macOS 14 Sonoma or later on Apple Silicon. Quit any older
+                  copy, open the Fader DMG, drag <strong>Fader.app</strong> into Applications and
+                  confirm the replacement. The app is ad-hoc signed, not notarized; if macOS
+                  blocks the first launch, allow it under System Settings → Privacy &amp;
+                  Security.
                 </p>
               </div>
             </details>
