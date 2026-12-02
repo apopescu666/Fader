@@ -1,0 +1,29 @@
+{
+  "name": "Fader — Your Music. Your Way.",
+  "short_name": "Fader",
+  "description": "A modern music player designed for seamless listening across macOS, Windows, Android, Android TV and iPhone.",
+  "start_url": "/Fader/",
+  "scope": "/Fader/",
+  "display": "standalone",
+  "background_color": "#07090F",
+  "theme_color": "#07090F",
+  "icons": [
+    {
+      "src": "/Fader/assets/icons/fader-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/Fader/assets/icons/fader-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Fader/assets/icons/fader-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
